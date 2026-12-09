@@ -12,12 +12,15 @@ param(
   # Jour de la photo (aujourd'hui par defaut ; le serveur accepte aussi la veille).
   [datetime]$Day = (Get-Date).Date,
   # Heure de value.date : une heure plus ancienne donne une photo "depassee" (superseded).
-  [ValidateRange(0, 23)][int]$Hour = (Get-Date).Hour
+  [ValidateRange(0, 23)][int]$Hour = (Get-Date).Hour,
+  # Score de DAVID au 1er match (3 par defaut). Le changer donne un fil qui ne prolonge
+  # pas les photos deja recues ce jour-la : le serveur repart de zero (comme un reset).
+  [ValidateRange(0, 7)][int]$FirstScore = 3
 )
 
 $ErrorActionPreference = "Stop"
 $all = @(
-  @{ winner = "LOUIS"; scores = [ordered]@{ LOUIS = 8; DAVID = 3 } },
+  @{ winner = "LOUIS"; scores = [ordered]@{ LOUIS = 8; DAVID = $FirstScore } },
   @{ winner = "DAVID"; scores = [ordered]@{ LOUIS = 5; DAVID = 8 } },
   @{ winner = "LOUIS"; scores = [ordered]@{ LOUIS = 8; DAVID = 6 } }
 )

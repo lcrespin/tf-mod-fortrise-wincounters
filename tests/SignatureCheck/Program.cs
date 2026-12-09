@@ -150,9 +150,20 @@ internal static class Program
       ok &= Expect($"{variant} : 3 saisons", "3", view.Seasons.Count.ToString());
     }
 
+    // La vraie reponse du serveur de test, avec son bloc group.
+    TowerStatsIngestResponse real = TowerStatsIngest.ParseResponse(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "captured", "response-03-stored.json")));
+    TowerStatsEndScreenData realData = TowerStatsEndScreenData.From(real);
+    ok &= Expect("reponse reelle : bloc group lu", "True", (realData?.Group != null).ToString());
+    TowerStatsView realView = TowerStatsView.Build(realData);
+    ok &= Expect("reponse reelle : saison en cours trouvee", "True",
+        (realData?.Group?.Seasons.Any(s => s.Id == realData.Group.CurrentSeason) ?? false).ToString());
+    ok &= Expect("reponse reelle : colonnes de groupe", "True", realView.Tonight.HasGroupColumns.ToString());
+    ok &= Expect("reponse reelle : 3 pages", "3", realView.Pages.Count.ToString());
+
     // Sans bloc group (serveur plus ancien) : CE SOIR seule, sans colonnes de groupe.
-    TowerStatsEndScreenData bare = TowerStatsEndScreenData.From(
-        TowerStatsIngest.ParseResponse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "captured", "response-03-stored.json"))));
+    real.Group = null;
+    TowerStatsEndScreenData bare = TowerStatsEndScreenData.From(real);
     TowerStatsView bareView = TowerStatsView.Build(bare);
     ok &= Expect("sans group : 1 page", "1", bareView.Pages.Count.ToString());
     ok &= Expect("sans group : 1 podium", "1", bareView.Tonight.Podiums.Count.ToString());
