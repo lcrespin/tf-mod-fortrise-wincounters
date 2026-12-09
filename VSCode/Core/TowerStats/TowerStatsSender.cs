@@ -50,17 +50,34 @@ namespace TFModFortRiseWinCounters
     private static State state = State.Disabled;
     private static TowerStatsIngestResponse lastResponse;
     private static string lastError = "";
+    private static TowerStatsExpected acceptedFor;
+    private static TowerStatsEndScreenData accepted;
 
     public static bool Enabled { get { lock (gate) { return url != null; } } }
 
     /// <summary>Ou en est la derniere photo soumise.</summary>
     public static State Current { get { lock (gate) { return state; } } }
 
-    /// <summary>La derniere reponse 200 qui porte une soiree, pour le panneau.</summary>
+    /// <summary>La derniere reponse 200 recue pour la derniere photo soumise.</summary>
     public static TowerStatsIngestResponse LastResponse { get { lock (gate) { return lastResponse; } } }
 
     /// <summary>Pourquoi la derniere photo n'a pas abouti.</summary>
     public static string LastError { get { lock (gate) { return lastError; } } }
+
+    /// <summary>
+    /// Les donnees de l'ecran de fin, seulement si la derniere reponse acceptee par la
+    /// regle stricte concerne exactement cette photo. Sinon null.
+    /// </summary>
+    public static TowerStatsEndScreenData AcceptedFor(TowerStatsExpected expected)
+    {
+      lock (gate)
+      {
+        return state == State.Ready && acceptedFor != null && acceptedFor.SameAs(expected) ? accepted : null;
+      }
+    }
+
+    /// <summary>La derniere soiree acceptee, quelle que soit la photo (apercu F9).</summary>
+    public static TowerStatsEndScreenData LastAccepted { get { lock (gate) { return accepted; } } }
 
     private class Pending
     {
@@ -70,6 +87,7 @@ namespace TFModFortRiseWinCounters
       public int Number;
       public int Retry;
       public DateTime NotBefore;
+      public TowerStatsExpected Expected;
     }
 
     /// <summary>Lit towerstats.json dans l'espace de sauvegarde du mod. Appele une fois, au chargement.</summary>
@@ -147,6 +165,7 @@ namespace TFModFortRiseWinCounters
             Number = ++lastSubmitted,
             Retry = 0,
             NotBefore = DateTime.UtcNow,
+            Expected = new TowerStatsExpected(id, date, TowerStatsExpected.CountMatches(value)),
           };
           state = State.Sending;
           lastError = "";
@@ -247,7 +266,10 @@ namespace TFModFortRiseWinCounters
       switch (TowerStatsIngest.Classify(status))
       {
         case TowerStatsIngest.Outcome.Done:
-          Finish(photo, response, response != null && response.HasEvening ? null : "indisponible");
+          string refused = TowerStatsResult.Check(photo.Expected, response);
+          if (refused != null)
+            Logger.Info($"[TowerStats] '{photo.Id}' : reponse non retenue pour l'ecran de fin ({refused})");
+          Finish(photo, response, refused);
           return;
 
         case TowerStatsIngest.Outcome.GiveUp:
@@ -281,14 +303,23 @@ namespace TFModFortRiseWinCounters
     /// <summary>Range le resultat, seulement s'il concerne la derniere photo soumise.</summary>
     private static void Finish(Pending photo, TowerStatsIngestResponse response, string failure)
     {
+      // Lecture hors verrou : la soiree et le groupe sont deserialises une seule fois ici.
+      TowerStatsEndScreenData data = failure == null ? TowerStatsEndScreenData.From(response) : null;
+      if (failure == null && data == null)
+        failure = "soiree illisible";
+
       lock (gate)
       {
         if (photo.Number != lastSubmitted)
           return;
 
+        if (response != null)
+          lastResponse = response;
+
         if (failure == null)
         {
-          lastResponse = response;
+          acceptedFor = photo.Expected;
+          accepted = data;
           lastError = "";
           state = State.Ready;
         }
