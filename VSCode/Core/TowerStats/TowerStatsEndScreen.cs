@@ -27,7 +27,19 @@ namespace TFModFortRiseWinCounters
     /// La zone du panneau, en pixels de l'ecran (320 x 240). A ajuster apres mesure
     /// en jeu : elle doit couvrir les cadres sans cacher les invites de boutons.
     /// </summary>
-    public static Rectangle Area = new Rectangle(6, 14, 308, 200);
+    public static Rectangle Area = new Rectangle(2, 14, 316, 200);
+
+    /// <summary>
+    /// <see cref="Area"/>, recentree sur la largeur reelle de l'ecran : 320 d'ordinaire,
+    /// plus avec WiderSet (420). La mise en page reste pensee pour 320.
+    /// </summary>
+    public static Rectangle CurrentArea()
+    {
+      int width = 320;
+      try { width = Math.Max(320, Engine.Instance?.Screen?.Width ?? 320); }
+      catch (Exception) { }
+      return new Rectangle((width - Area.Width) / 2, Area.Y, Area.Width, Area.Height);
+    }
 
     private readonly VersusMatchResults results;
     private readonly TowerStatsExpected expected;
@@ -149,7 +161,7 @@ namespace TFModFortRiseWinCounters
 
       try
       {
-        pages.Render(Area);
+        pages.Render(CurrentArea());
       }
       catch (Exception ex)
       {

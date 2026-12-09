@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.Json;
 using FortRise;
 using HarmonyLib;
@@ -123,8 +123,9 @@ namespace TFModFortRiseWinCounters
       public override void Render()
       {
         base.Render();
-        Draw.Rect(0f, 0f, 320f, 240f, new Color(28, 20, 44));
-        Draw.TextCentered(TFGame.Font, "APERCU TOWERSTATS (F9)", new Vector2(160f, 6f), Color.Gray * 0.6f);
+        float w = TowerStatsEndScreen.CurrentArea().Center.X * 2f;
+        Draw.Rect(0f, 0f, w, 240f, new Color(28, 20, 44));
+        Draw.TextCentered(TFGame.Font, "APERCU TOWERSTATS (F9)", new Vector2(w / 2f, 6f), Color.Gray * 0.6f);
       }
     }
 
@@ -189,9 +190,9 @@ namespace TFModFortRiseWinCounters
         try
         {
           if (pages != null)
-            pages.Render(TowerStatsEndScreen.Area);
+            pages.Render(TowerStatsEndScreen.CurrentArea());
           else
-            Draw.TextCentered(TFGame.Font, message ?? "", new Vector2(160f, 120f), Color.Gray);
+            Draw.TextCentered(TFGame.Font, message ?? "", new Vector2(TowerStatsEndScreen.CurrentArea().Center.X, 120f), Color.Gray);
         }
         catch (Exception ex)
         {

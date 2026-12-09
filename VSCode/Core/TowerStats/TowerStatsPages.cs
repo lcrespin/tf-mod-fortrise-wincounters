@@ -250,20 +250,58 @@ namespace TFModFortRiseWinCounters
     private void AwardCell(TowerStatsView.AwardView award, float x, float y, float width)
     {
       string title = ForFont(award.Short);
-      Left(title, x, y + Line / 2f, Gold);
-      HoldersRight(award.Holders, x + width, y + Line / 2f, width - Width(title) - 6f);
       string value = ForFont(award.Value);
-      if (Width(value) > width)
-        value = ForFont(award.Number);
-      Left(value, x, y + Line + Line / 2f, Dim);
+      string number = ForFont(award.Number);
+      float line1 = y + Line / 2f;
+      float line2 = y + Line + Line / 2f;
+      Left(title, x, line1, Gold);
+
+      // Le joueur a cote du titre s'il tient ; sinon (bourreau "A > B"...) sur la 2e
+      // ligne, a droite, et la valeur se reduit a son nombre.
+      float firstGroup = HoldersWidth(award.Holders, 1);
+      if (Width(title) + 6f + firstGroup <= width)
+      {
+        HoldersRight(award.Holders, x + width, line1, width - Width(title) - 6f);
+        Left(Width(value) <= width ? value : number, x, line2, Dim);
+      }
+      else
+      {
+        float room = width - Width(number) - 6f;
+        HoldersRight(award.Holders, x + width, line2, room);
+        Left(Width(value) + 6f + Math.Min(room, firstGroup) <= width ? value : number, x, line2, Dim);
+      }
+    }
+
+    /// <summary>Largeur des <paramref name="groups"/> premiers groupes de detenteurs, separateurs compris.</summary>
+    private static float HoldersWidth(List<List<string>> holders, int groups)
+    {
+      float w = 0f;
+      for (int g = 0; g < Math.Min(groups, holders.Count); g++)
+      {
+        if (g > 0)
+          w += Width(", ");
+        for (int n = 0; n < holders[g].Count; n++)
+          w += (n > 0 ? Width(" > ") : 0f) + Width(ForFont(holders[g][n]));
+      }
+      return w;
     }
 
     /// <summary>
     /// Les detenteurs, alignes a droite, chacun dans sa couleur : "A > B" pour un groupe,
-    /// des virgules entre les egalites. Ce qui ne tient pas devient "+N".
+    /// des virgules entre les egalites. Ce qui ne tient pas devient "+N" ; si meme le
+    /// premier groupe ne tient pas, seul son premier nom est ecrit.
     /// </summary>
     private void HoldersRight(List<List<string>> holders, float right, float y, float maxWidth)
     {
+      if (holders.Count > 0 && HoldersWidth(holders, 1) > maxWidth)
+      {
+        string first = holders[0][0];
+        string more = holders.Count > 1 ? " +" + (holders.Count - 1) : "";
+        Right(more, right, y, Dim);
+        Right(ForFont(first), right - Width(more), y, avatars.ColorOf(first));
+        return;
+      }
+
       var parts = new List<(string Text, Color Color)>();
       int shown = 0;
       for (int g = 0; g < holders.Count; g++)
@@ -306,38 +344,51 @@ namespace TFModFortRiseWinCounters
     }
 
     /// <summary>
-    /// Mesure les colonnes sur leur contenu et retire les groupes de droite tant que le
-    /// tableau ne tient pas. Rend les colonnes gardees et la largeur totale.
+    /// Mesure les colonnes sur leur contenu. Si le tableau ne tient pas, l'espace entre
+    /// colonnes se resserre (8, 6 puis 4 pixels), puis seulement les groupes de droite
+    /// sont retires : jamais un mot coupe. Rend les colonnes gardees et la largeur totale.
     /// </summary>
     private static (List<Col>, float) Fit(List<Col> columns, int rows, float available)
     {
+      var content = new Dictionary<Col, float>();
       foreach (Col c in columns)
       {
-        float widest = Width(c.Header);
+        float widest = Width(ForFont(c.Header));
         for (int r = 0; r < rows; r++)
           widest = Math.Max(widest, Width(c.Cell(r).Text));
-        c.Width = widest + 8f;
+        content[c] = widest;
       }
 
       var kept = columns.ToList();
-      while (kept.Sum(c => c.Width) > available)
+      while (true)
       {
+        foreach (float gap in new[] { 8f, 6f, 4f })
+        {
+          foreach (Col c in kept)
+            c.Width = content[c] + gap;
+          WidenForGroupTitles(kept);
+          if (kept.Sum(c => c.Width) <= available)
+            return (kept, kept.Sum(c => c.Width));
+        }
+
         string lastGroup = kept[kept.Count - 1].Group;
         if (lastGroup == null || kept.All(c => c.Group == lastGroup || c.Group == null))
-          break;
+          return (kept, kept.Sum(c => c.Width));
         kept = kept.Where(c => c.Group != lastGroup).ToList();
       }
+    }
 
-      // Les groupes de largeur trop faible pour leur sur-titre s'elargissent.
-      foreach (IGrouping<string, Col> group in kept.Where(c => c.Group != null).GroupBy(c => c.Group))
+    /// <summary>Un groupe plus etroit que son sur-titre s'elargit.</summary>
+    private static void WidenForGroupTitles(List<Col> cols)
+    {
+      foreach (IGrouping<string, Col> group in cols.Where(c => c.Group != null).GroupBy(c => c.Group))
       {
         float span = group.Sum(c => c.Width);
-        float need = Width(group.Key) + 6f;
+        float need = Width(ForFont(group.Key)) + 6f;
         if (span < need)
           foreach (Col c in group)
             c.Width += (need - span) / group.Count();
       }
-      return (kept, kept.Sum(c => c.Width));
     }
 
     /// <summary>Dessine un tableau qui defile si besoin. Rend le bas du tableau.</summary>
