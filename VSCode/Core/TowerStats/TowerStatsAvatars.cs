@@ -125,6 +125,21 @@ namespace TFModFortRiseWinCounters
       }
     }
 
+    /// <summary>La couleur de l'archer du joueur, pour ecrire son nom ; blanc si inconnue.</summary>
+    public Color ColorOf(string name)
+    {
+      if (name != null && byName.TryGetValue(name, out Avatar avatar) && avatar.Color != Color.Gray)
+        return Readable(avatar.Color);
+      return Color.White;
+    }
+
+    /// <summary>Eclaircit une couleur trop sombre pour rester lisible sur le fond du panneau.</summary>
+    private static Color Readable(Color c)
+    {
+      float light = (0.299f * c.R + 0.587f * c.G + 0.114f * c.B) / 255f;
+      return light >= 0.45f ? c : Color.Lerp(c, Color.White, 0.45f - light + 0.15f);
+    }
+
     /// <summary>Le portrait entier, reduit de moitie, centre en (x, y). Taille : 25 pixels.</summary>
     public void DrawFull(string name, float x, float y)
     {

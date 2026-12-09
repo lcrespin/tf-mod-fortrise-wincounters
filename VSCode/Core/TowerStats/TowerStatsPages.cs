@@ -9,42 +9,52 @@ using static TFModFortRiseWinCounters.TowerStatsDrawing;
 namespace TFModFortRiseWinCounters
 {
   /// <summary>
-  /// Les 3 pages de l'ecran de fin (CE SOIR, SAISONS, HISTORIQUE DU GROUPE), leur
-  /// navigation et leur dessin dans un rectangle donne.
+  /// Les pages de l'ecran de fin (design v2), leur navigation et leur dessin.
   ///
-  /// Mise en page normale jusqu'a 4 joueurs, compacte de 5 a 8. Gauche et droite
-  /// changent de page (et parcourent les saisons), haut et bas font defiler la zone
-  /// qui defile sur la page. Rien d'autre : CONFIRMER et RETOUR restent au jeu.
+  /// Regles de mise en page : police a l'echelle 1 ; les largeurs de colonnes sont
+  /// MESUREES sur leur contenu, et une colonne qui ne tient pas est retiree plutot
+  /// que de couper un mot ; avatars seulement sur les podiums, a taille fixe ;
+  /// ailleurs, le nom est ecrit dans la couleur de l'archer ; toutes les lignes d'un
+  /// tableau ont la meme hauteur.
+  ///
+  /// Gauche et droite changent de page, haut et bas font defiler la page si elle
+  /// deborde. CONFIRMER et RETOUR restent au jeu.
   /// </summary>
   public class TowerStatsPages
   {
-    private const float Pad = 4f;
-    private const float HeaderHeight = 10f;
+    private const float Pad = 5f;
+    private const float Line = 10f;
+    private const float Row = 11f;
+    private const float AvatarSize = 25f;
 
-    private static readonly Color Panel = new Color(16, 12, 30) * 0.92f;
+    private static readonly Color Panel = new Color(16, 12, 30) * 0.94f;
     private static readonly Color Frame = new Color(120, 100, 160);
-    private static readonly Color Dim = new Color(150, 150, 165);
+    private static readonly Color Dim = new Color(160, 160, 175);
     private static readonly Color Stripe = Color.White * 0.06f;
+    private static readonly Color[] Medals = { Gold, Silver, Bronze };
 
     private readonly TowerStatsView view;
     private readonly TowerStatsAvatars avatars;
-    private readonly bool compact;
+    private readonly bool many;
 
     private int page;
-    private int seasonFirst;
-    private readonly int[] scroll = new int[3];
-    private readonly int[] maxScroll = new int[3];
+    private readonly Dictionary<int, int> scroll = new();
+    private int maxScroll;
 
     public TowerStatsPages(TowerStatsView view, TowerStatsAvatars avatars)
     {
       this.view = view;
       this.avatars = avatars;
-      compact = view.Players.Count > 4;
+      many = view.Players.Count > 4;
     }
 
-    private TowerStatsView.PageKind Current => view.Pages[Math.Min(page, view.Pages.Count - 1)];
+    private TowerStatsView.Page Current => view.Pages[Math.Min(page, view.Pages.Count - 1)];
 
-    private int SeasonColumns => Math.Min(2, view.Seasons.Count);
+    private int Scroll
+    {
+      get => scroll.TryGetValue(page, out int s) ? s : 0;
+      set => scroll[page] = value;
+    }
 
     // ------------------------------------------------------------------ navigation
 
@@ -53,41 +63,24 @@ namespace TFModFortRiseWinCounters
       if (view.Pages.Count == 0)
         return;
 
-      if (MenuInput.Right)
-      {
-        if (Current == TowerStatsView.PageKind.Seasons && seasonFirst + SeasonColumns < view.Seasons.Count)
-          seasonFirst++;
-        else if (page < view.Pages.Count - 1)
-          Go(page + 1);
-      }
-      else if (MenuInput.Left)
-      {
-        if (Current == TowerStatsView.PageKind.Seasons && seasonFirst > 0)
-          seasonFirst--;
-        else if (page > 0)
-          Go(page - 1);
-      }
-      else if (MenuInput.Down)
-      {
-        int k = (int)Current;
-        if (scroll[k] < maxScroll[k])
-          scroll[k]++;
-      }
-      else if (MenuInput.Up)
-      {
-        int k = (int)Current;
-        if (scroll[k] > 0)
-          scroll[k]--;
-      }
+      if (MenuInput.Right && page < view.Pages.Count - 1)
+        Go(page + 1);
+      else if (MenuInput.Left && page > 0)
+        Go(page - 1);
+      else if (MenuInput.Down && Scroll < maxScroll)
+        Scroll++;
+      else if (MenuInput.Up && Scroll > 0)
+        Scroll--;
     }
 
     private void Go(int next)
     {
       page = next;
+      maxScroll = 0;
       Sounds.ui_move1.Play(160f, 1f);
     }
 
-    // ------------------------------------------------------------------ dessin
+    // ------------------------------------------------------------------ cadre et en-tete
 
     public void Render(Rectangle area)
     {
@@ -98,359 +91,495 @@ namespace TFModFortRiseWinCounters
       float right = area.Right - Pad;
       float top = area.Y + 2f;
 
-      // En-tete : titre de la page a gauche, "1/3" a droite.
-      string pager = view.Pages.Count > 1 ? $"< {page + 1}/{view.Pages.Count} >" : "";
-      float pagerWidth = Width(pager);
-      Right(pager, right, top + HeaderHeight / 2f, Dim);
+      (string title, string subtitle) = Titles();
+      string pager = view.Pages.Count > 1 ? $"{page + 1}/{view.Pages.Count}" : "";
+      Right(pager, right, top + 5f, Dim);
+      Left(Prepare(title, right - left - Width(pager) - 8f), left, top + 5f, Gold);
+      Left(Prepare(subtitle, right - left), left, top + 5f + Line, Dim);
+      HLine(left, top + 2f * Line + 2f, right - left, Frame * 0.6f);
 
-      string header = Current switch
-      {
-        TowerStatsView.PageKind.Tonight => view.Tonight.Header,
-        TowerStatsView.PageKind.Seasons => "SAISONS",
-        _ => "HISTORIQUE DU GROUPE",
-      };
-      Left(Prepare(header, right - left - pagerWidth - 6f), left, top + HeaderHeight / 2f, Color.White);
+      var body = new Box(left, top + 2f * Line + 5f, right - left, area.Bottom - 3f - (top + 2f * Line + 5f));
+      maxScroll = 0;
 
-      var body = new RectangleF(left, top + HeaderHeight + 3f, right - left, area.Bottom - 2f - (top + HeaderHeight + 3f));
-      HLine(left, body.Y - 2f, body.Width, Frame * 0.6f);
-
-      switch (Current)
+      TowerStatsView.Page p = Current;
+      switch (p.Kind)
       {
         case TowerStatsView.PageKind.Tonight: RenderTonight(body); break;
-        case TowerStatsView.PageKind.Seasons: RenderSeasons(body); break;
+        case TowerStatsView.PageKind.Detail: RenderDetail(body); break;
+        case TowerStatsView.PageKind.Titles: RenderTitles(body); break;
+        case TowerStatsView.PageKind.Season: RenderPeriod(body, view.Seasons[p.Index]); break;
+        case TowerStatsView.PageKind.AllTime: RenderPeriod(body, view.AllTime); break;
         default: RenderHistory(body); break;
       }
+
+      if (Scroll > maxScroll)
+        Scroll = maxScroll;
     }
 
-    private struct RectangleF
+    private (string, string) Titles()
+    {
+      TowerStatsView.Page p = Current;
+      return p.Kind switch
+      {
+        TowerStatsView.PageKind.Tonight => ("CE SOIR", view.Tonight.Subtitle),
+        TowerStatsView.PageKind.Detail => ("DETAIL DU SOIR", view.Tonight.Subtitle),
+        TowerStatsView.PageKind.Titles => ("TITRES DU SOIR", view.Tonight.Subtitle),
+        TowerStatsView.PageKind.Season => (view.Seasons[p.Index].Label, view.Seasons[p.Index].Dates),
+        TowerStatsView.PageKind.AllTime => (view.AllTime.Label, view.AllTime.Dates),
+        _ => ("HISTORIQUE", view.History.Rows.Count + (view.History.Rows.Count > 1 ? " SOIREES DU GROUPE" : " SOIREE DU GROUPE")),
+      };
+    }
+
+    private struct Box
     {
       public float X, Y, Width, Height;
-      public RectangleF(float x, float y, float w, float h) { X = x; Y = y; Width = w; Height = h; }
+      public Box(float x, float y, float w, float h) { X = x; Y = y; Width = w; Height = h; }
       public float Right => X + Width;
       public float Bottom => Y + Height;
     }
 
-    private struct Column
-    {
-      public string Title;
-      public float Width;
-      public bool AlignLeft;
-      public Column(string title, float width, bool alignLeft = false) { Title = title; Width = width; AlignLeft = alignLeft; }
-    }
+    // ------------------------------------------------------------------ CE SOIR
 
-    // ---- CE SOIR
-
-    private void RenderTonight(RectangleF body)
+    private void RenderTonight(Box body)
     {
       TowerStatsView.TonightView t = view.Tonight;
-      float y = body.Y;
+      var blocks = new List<TowerStatsView.Ranking> { t.Evening };
+      if (t.Season != null)
+        blocks.Add(t.Season);
 
-      // Podiums : 3 cotes a cote, ou CE SOIR seul et centre.
-      float podiumHeight = compact ? 40f : 56f;
-      int count = t.Podiums.Count;
-      float podiumWidth = count == 1 ? Math.Min(140f, body.Width) : body.Width / count;
-      float podiumX = count == 1 ? body.X + (body.Width - podiumWidth) / 2f : body.X;
-      for (int i = 0; i < count; i++)
+      float blockWidth = Math.Min(160f, body.Width / blocks.Count);
+      float startX = body.X + (body.Width - blockWidth * blocks.Count) / 2f;
+      float bottom = body.Y;
+      for (int i = 0; i < blocks.Count; i++)
+        bottom = Math.Max(bottom, RankingBlock(blocks[i], startX + i * blockWidth + 3f, body.Y, blockWidth - 6f));
+      for (int i = 1; i < blocks.Count; i++)
+        Draw.Rect(startX + i * blockWidth, body.Y, 1f, bottom - body.Y, Frame * 0.35f);
+
+      // Les titres fun du soir : 4 jusqu'a 4 joueurs, 2 au-dela, sur 2 colonnes.
+      float helpY = body.Bottom - 4f;
+      int count = Math.Min(t.Awards.Count, many ? 2 : 4);
+      float y = bottom + 4f;
+      if (count > 0)
       {
-        if (compact)
-          PodiumLines(t.Podiums[i], podiumX + i * podiumWidth, y, podiumWidth - 4f);
-        else
-          PodiumSteps(t.Podiums[i], podiumX + i * podiumWidth, y, podiumWidth - 4f, podiumHeight);
-      }
-      y += podiumHeight + 2f;
-
-      // Tableau des joueurs.
-      float row = compact ? 9f : 12f;
-      var columns = new List<Column> { new Column("JOUEUR", 52f, true), new Column("SOIR", 24f), new Column("KILLS", 26f), new Column("MORTS", 26f), new Column("K/M", 24f) };
-      if (t.HasGroupColumns)
-        columns.AddRange(new[] { new Column("SAISON", 30f), new Column("%", 24f), new Column("TOTAL", 28f), new Column("%", 24f) });
-      float used = columns.Sum(c => c.Width);
-      columns.Add(new Column("TITRES", Math.Max(20f, body.Width - used), true));
-
-      y = TableHeader(columns, body.X, y);
-      for (int i = 0; i < t.Rows.Count; i++)
-      {
-        TowerStatsView.TonightRow r = t.Rows[i];
-        var cells = new List<(string, Color)>
+        HLine(body.X, y - 2f, body.Width, Frame * 0.35f);
+        float cell = body.Width / 2f;
+        for (int i = 0; i < count; i++)
         {
-          (r.Name, Color.White),
-          (r.Tonight.ToString(), Gold),
-          (r.Kills.ToString(), Color.White),
-          (r.Deaths.ToString(), Color.White),
-          (r.KillDeath, r.KillDeath == "-" ? Dim : (r.KillDeathGood ? Good : Bad)),
-        };
-        if (t.HasGroupColumns)
-          cells.AddRange(new[] { (r.SeasonWins, Color.White), (r.SeasonPercent, Dim), (r.TotalWins, Color.White), (r.TotalPercent, Dim) });
-        cells.Add((r.Titles, Gold));
-        TableRow(columns, cells, r.Name, body.X, y, row, i);
-        y += row;
-      }
-      y += 3f;
-
-      // Titres de la soiree : grille de 3 colonnes, qui defile si elle deborde.
-      List<TowerStatsView.AwardView> awards = t.Awards;
-      if (awards.Count == 0)
-        return;
-
-      HLine(body.X, y - 1f, body.Width, Frame * 0.4f);
-      float line = compact ? 10f : 12f;
-      int perRow = 3;
-      int rows = (awards.Count + perRow - 1) / perRow;
-      int visible = Math.Max(1, (int)((body.Bottom - y) / line));
-      maxScroll[0] = Math.Max(0, rows - visible);
-      scroll[0] = Math.Min(scroll[0], maxScroll[0]);
-
-      float cell = body.Width / perRow;
-      for (int r = 0; r < visible && scroll[0] + r < rows; r++)
-      {
-        for (int c = 0; c < perRow; c++)
-        {
-          int index = (scroll[0] + r) * perRow + c;
-          if (index >= awards.Count)
+          float x = body.X + (i % 2) * cell;
+          float cy = y + (i / 2) * (2f * Line + 2f);
+          if (cy + 2f * Line > helpY - 5f)
             break;
-          TowerStatsView.AwardView a = awards[index];
-          float x = body.X + c * cell;
-          float cy = y + r * line + line / 2f;
-          avatars.DrawFace(a.Holder, x + 5f, cy);
-          string title = ForFont(a.Short);
-          Left(title, x + 12f, cy, Gold);
-          string value = Fit(ForFont(a.Value), cell - 16f - Width(title) - 4f);
-          Left(value, x + 14f + Width(title) + 2f, cy, Color.White);
+          AwardCell(t.Awards[i], x + 2f, cy, cell - 6f);
         }
       }
-      ScrollHint(body.Right, y, visible * line, scroll[0], maxScroll[0]);
+
+      if (view.Pages.Count > 1)
+        Right("GAUCHE / DROITE : PLUS DE STATS", body.Right, helpY, Dim * 0.8f);
     }
 
-    /// <summary>Podium classique : marches 2 / 1 / 3, portrait entier au-dessus, nom et valeur dessous.</summary>
-    private void PodiumSteps(TowerStatsView.Podium podium, float x, float y, float width, float height)
+    /// <summary>Un bloc : titre, podium a marches, puis les places 4 a 8. Rend le bas du bloc.</summary>
+    private float RankingBlock(TowerStatsView.Ranking ranking, float x, float y, float width)
     {
-      Center(Prepare(podium.Title, width), x + width / 2f, y + 4f, Dim);
+      Center(Prepare(ranking.Title, width), x + width / 2f, y + 4f, Color.White);
+      float bottom = Podium(ranking.Entries, x, y + Line, width);
+      return Places(ranking.Entries, 3, x, bottom + 1f, width);
+    }
 
-      float baseY = y + height - 9f;
-      float slot = width / 3f;
+    /// <summary>
+    /// Podium a marches : 2e a gauche, 1er au centre et plus haut, 3e a droite. Au-dessus
+    /// de chaque marche le score puis l'avatar, le rang sur la marche, le nom dessous.
+    /// Rend le bas du podium.
+    /// </summary>
+    private float Podium(List<TowerStatsView.Entry> entries, float x, float y, float width)
+    {
+      float slot = Math.Min(54f, width / 3f);
+      float startX = x + (width - slot * 3f) / 2f;
+      float[] steps = { 18f, 13f, 9f };
       int[] order = { 1, 0, 2 };
-      float[] steps = { 12f, 8f, 5f };
-      Color[] colors = { Gold, Silver, Bronze };
+      float baseY = y + Line + AvatarSize + 2f + steps[0];
 
       for (int s = 0; s < 3; s++)
       {
         int rank = order[s];
-        if (rank >= podium.Top.Count)
+        if (rank >= entries.Count)
           continue;
-        TowerStatsView.Entry e = podium.Top[rank];
-        float cx = x + slot * s + slot / 2f;
+        TowerStatsView.Entry e = entries[rank];
+        float cx = startX + slot * s + slot / 2f;
         float stepTop = baseY - steps[rank];
-        Draw.Rect(cx - slot / 2f + 1f, stepTop, slot - 2f, steps[rank], colors[rank] * 0.8f);
-        Center(e.Value.ToString(), cx, stepTop + steps[rank] / 2f + 0.5f, Color.White);
-        avatars.DrawFull(e.Name, cx, stepTop - 13f);
-        Center(Prepare(e.Name, slot - 1f), cx, baseY + 5f, rank == 0 ? Gold : Color.White);
+
+        Draw.Rect(cx - slot / 2f + 2f, stepTop, slot - 4f, steps[rank], Medals[rank] * 0.85f);
+        Center((rank + 1).ToString(), cx, stepTop + steps[rank] / 2f + 0.5f, Color.White);
+        avatars.DrawFull(e.Name, cx, stepTop - 1f - AvatarSize / 2f);
+        Center(e.Value.ToString(), cx, stepTop - AvatarSize - 6f, Color.White);
+        Center(Prepare(e.Name, slot), cx, baseY + 6f, avatars.ColorOf(e.Name));
       }
+      return baseY + 6f + Line / 2f;
     }
 
-    /// <summary>Podium compact : 3 lignes "1. [visage] NOM 12".</summary>
-    private void PodiumLines(TowerStatsView.Podium podium, float x, float y, float width)
+    /// <summary>
+    /// Les places a partir de <paramref name="from"/> : "4 NOM 12", sur 2 colonnes si
+    /// elles tiennent sans se toucher, sinon sur une. Rend le bas.
+    /// </summary>
+    private float Places(List<TowerStatsView.Entry> entries, int from, float x, float y, float width)
     {
-      Center(Prepare(podium.Title, width), x + width / 2f, y + 4f, Dim);
-      Color[] colors = { Gold, Silver, Bronze };
-      for (int rank = 0; rank < podium.Top.Count && rank < 3; rank++)
+      List<TowerStatsView.Entry> rest = entries.Skip(from).ToList();
+      if (rest.Count == 0)
+        return y;
+
+      float rankWidth = Width("8") + 4f;
+      float nameWidth = rest.Max(e => Width(ForFont(e.Name)));
+      float valueWidth = rest.Max(e => Width(e.Value.ToString()));
+      float needed = rankWidth + nameWidth + 6f + valueWidth;
+      int columns = needed * 2f + 10f <= width ? 2 : 1;
+      float colWidth = columns == 2 ? width / 2f : Math.Min(width, needed + 20f);
+      float colX = columns == 2 ? x : x + (width - colWidth) / 2f;
+
+      for (int i = 0; i < rest.Count; i++)
       {
-        TowerStatsView.Entry e = podium.Top[rank];
-        float cy = y + 14f + rank * 10f;
-        Left((rank + 1) + ".", x + 2f, cy, colors[rank]);
-        avatars.DrawFace(e.Name, x + 17f, cy);
-        string value = e.Value.ToString();
-        Right(value, x + width - 2f, cy, Color.White);
-        Left(Prepare(e.Name, width - 26f - Width(value) - 4f), x + 24f, cy, rank == 0 ? Gold : Color.White);
+        float cx = colX + (i % columns) * colWidth + (columns == 2 ? 3f : 0f);
+        float cy = y + (i / columns) * Line + Line / 2f;
+        float cw = colWidth - (columns == 2 ? 6f : 0f);
+        Left((from + i + 1).ToString(), cx, cy, Dim);
+        Left(Prepare(rest[i].Name, cw - rankWidth - valueWidth - 6f), cx + rankWidth, cy, avatars.ColorOf(rest[i].Name));
+        Right(rest[i].Value.ToString(), cx + cw, cy, Color.White);
       }
+      return y + ((rest.Count + columns - 1) / columns) * Line;
     }
 
-    private float TableHeader(List<Column> columns, float x, float y)
+    /// <summary>Un titre de la page 1 : nom court (jaune) et joueur(s) en couleur, valeur dessous.</summary>
+    private void AwardCell(TowerStatsView.AwardView award, float x, float y, float width)
     {
-      float cx = x;
-      foreach (Column c in columns)
-      {
-        string title = Fit(ForFont(c.Title), c.Width - 2f);
-        if (c.AlignLeft)
-          Left(title, cx + 1f, y + 4f, Dim);
-        else
-          Center(title, cx + c.Width / 2f, y + 4f, Dim);
-        cx += c.Width;
-      }
-      HLine(x, y + 9f, cx - x, Frame * 0.4f);
-      return y + 10f;
+      string title = ForFont(award.Short);
+      Left(title, x, y + Line / 2f, Gold);
+      HoldersRight(award.Holders, x + width, y + Line / 2f, width - Width(title) - 6f);
+      string value = ForFont(award.Value);
+      if (Width(value) > width)
+        value = ForFont(award.Number);
+      Left(value, x, y + Line + Line / 2f, Dim);
     }
 
-    /// <summary>Une ligne de tableau ; la 1re cellule est le nom, precede du visage.</summary>
-    private void TableRow(List<Column> columns, List<(string Text, Color Color)> cells, string name, float x, float y, float height, int index)
+    /// <summary>
+    /// Les detenteurs, alignes a droite, chacun dans sa couleur : "A > B" pour un groupe,
+    /// des virgules entre les egalites. Ce qui ne tient pas devient "+N".
+    /// </summary>
+    private void HoldersRight(List<List<string>> holders, float right, float y, float maxWidth)
     {
-      if (index % 2 == 1)
-        Draw.Rect(x, y, columns.Sum(c => c.Width), height, Stripe);
-
-      float cy = y + height / 2f;
-      float cx = x;
-      for (int i = 0; i < columns.Count && i < cells.Count; i++)
+      var parts = new List<(string Text, Color Color)>();
+      int shown = 0;
+      for (int g = 0; g < holders.Count; g++)
       {
-        Column c = columns[i];
-        if (i == 0)
+        var candidate = new List<(string, Color)>(parts);
+        if (g > 0)
+          candidate.Add((", ", Dim));
+        for (int n = 0; n < holders[g].Count; n++)
         {
-          avatars.DrawFace(name, cx + 6f, cy);
-          Left(Prepare(cells[i].Text, c.Width - 14f), cx + 13f, cy, cells[i].Color);
+          if (n > 0)
+            candidate.Add((" > ", Dim));
+          candidate.Add((ForFont(holders[g][n]), avatars.ColorOf(holders[g][n])));
         }
-        else if (c.AlignLeft)
-          Left(Prepare(cells[i].Text, c.Width - 2f), cx + 2f, cy, cells[i].Color);
+        string more = g + 1 < holders.Count ? " +" + (holders.Count - g - 1) : "";
+        if (g > 0 && candidate.Sum(p => Width(p.Item1)) + Width(more) > maxWidth)
+          break;
+        parts = candidate;
+        shown = g + 1;
+      }
+      if (shown < holders.Count)
+        parts.Add((" +" + (holders.Count - shown), Dim));
+
+      float x = right - parts.Sum(p => Width(p.Text));
+      foreach ((string text, Color color) in parts)
+      {
+        Left(text, x, y, color);
+        x += Width(text);
+      }
+    }
+
+    // ------------------------------------------------------------------ tableaux
+
+    private class Col
+    {
+      public string Header;
+      public string Group;
+      public bool LeftAlign;
+      public float Width;
+      public Func<int, (string Text, Color Color)> Cell;
+    }
+
+    /// <summary>
+    /// Mesure les colonnes sur leur contenu et retire les groupes de droite tant que le
+    /// tableau ne tient pas. Rend les colonnes gardees et la largeur totale.
+    /// </summary>
+    private static (List<Col>, float) Fit(List<Col> columns, int rows, float available)
+    {
+      foreach (Col c in columns)
+      {
+        float widest = Width(c.Header);
+        for (int r = 0; r < rows; r++)
+          widest = Math.Max(widest, Width(c.Cell(r).Text));
+        c.Width = widest + 8f;
+      }
+
+      var kept = columns.ToList();
+      while (kept.Sum(c => c.Width) > available)
+      {
+        string lastGroup = kept[kept.Count - 1].Group;
+        if (lastGroup == null || kept.All(c => c.Group == lastGroup || c.Group == null))
+          break;
+        kept = kept.Where(c => c.Group != lastGroup).ToList();
+      }
+
+      // Les groupes de largeur trop faible pour leur sur-titre s'elargissent.
+      foreach (IGrouping<string, Col> group in kept.Where(c => c.Group != null).GroupBy(c => c.Group))
+      {
+        float span = group.Sum(c => c.Width);
+        float need = Width(group.Key) + 6f;
+        if (span < need)
+          foreach (Col c in group)
+            c.Width += (need - span) / group.Count();
+      }
+      return (kept, kept.Sum(c => c.Width));
+    }
+
+    /// <summary>Dessine un tableau qui defile si besoin. Rend le bas du tableau.</summary>
+    private float Table(List<Col> columns, int rows, Box box, float y)
+    {
+      (List<Col> cols, float total) = Fit(columns, rows, box.Width);
+      float x0 = box.X + Math.Max(0f, (box.Width - total) / 2f);
+
+      // Sur-titres et separateurs verticaux entre les groupes.
+      bool groups = cols.Any(c => c.Group != null);
+      if (groups)
+      {
+        float gx = x0;
+        foreach (var run in Runs(cols))
+        {
+          float span = run.Sum(c => c.Width);
+          if (run[0].Group != null)
+          {
+            Center(ForFont(run[0].Group), gx + span / 2f, y + Line / 2f, Gold);
+            HLine(gx + 3f, y + Line - 1f, span - 6f, Frame * 0.5f);
+          }
+          gx += span;
+        }
+        y += Line;
+      }
+
+      float cx = x0;
+      foreach (Col c in cols)
+      {
+        string header = ForFont(c.Header);
+        if (c.LeftAlign)
+          Left(header, cx + 3f, y + Line / 2f, Dim);
         else
-          Center(Prepare(cells[i].Text, c.Width - 2f), cx + c.Width / 2f, cy, cells[i].Color);
+          Center(header, cx + c.Width / 2f, y + Line / 2f, Dim);
         cx += c.Width;
       }
+      y += Line + 1f;
+      HLine(x0, y - 1f, total, Frame * 0.5f);
+
+      int visible = Math.Max(1, (int)((box.Bottom - y) / Row));
+      maxScroll = Math.Max(maxScroll, rows - visible);
+      int first = Math.Min(Scroll, Math.Max(0, rows - visible));
+      float tableTop = y;
+
+      for (int n = 0; n < visible && first + n < rows; n++)
+      {
+        int r = first + n;
+        if (r % 2 == 1)
+          Draw.Rect(x0, y, total, Row, Stripe);
+        cx = x0;
+        foreach (Col c in cols)
+        {
+          (string text, Color color) = c.Cell(r);
+          if (c.LeftAlign)
+            Left(text, cx + 3f, y + Row / 2f, color);
+          else
+            Center(text, cx + c.Width / 2f, y + Row / 2f, color);
+          cx += c.Width;
+        }
+        y += Row;
+      }
+
+      if (groups)
+      {
+        float sx = x0;
+        foreach (var run in Runs(cols))
+        {
+          if (sx > x0)
+            Draw.Rect(sx, tableTop - 2f * Line - 1f, 1f, y - (tableTop - 2f * Line - 1f), Frame * 0.5f);
+          sx += run.Sum(c => c.Width);
+        }
+      }
+
+      ScrollHint(box.Right, tableTop, visible * Row, first, Math.Max(0, rows - visible));
+      return y;
+    }
+
+    private static IEnumerable<List<Col>> Runs(List<Col> cols)
+    {
+      var run = new List<Col>();
+      foreach (Col c in cols)
+      {
+        if (run.Count > 0 && run[0].Group != c.Group)
+        {
+          yield return run;
+          run = new List<Col>();
+        }
+        run.Add(c);
+      }
+      if (run.Count > 0)
+        yield return run;
     }
 
     private static void ScrollHint(float right, float top, float height, int at, int max)
     {
       if (max <= 0)
         return;
-      float rail = Math.Max(4f, height);
-      float thumb = Math.Max(4f, rail / (max + 1));
-      float offset = (rail - thumb) * at / max;
-      Draw.Rect(right - 1f, top, 1f, rail, Color.Gray * 0.4f);
-      Draw.Rect(right - 1f, top + offset, 1f, thumb, Color.White);
+      float thumb = Math.Max(4f, height / (max + 1));
+      float offset = (height - thumb) * at / max;
+      Draw.Rect(right, top, 1f, height, Color.Gray * 0.4f);
+      Draw.Rect(right, top + offset, 1f, thumb, Color.White);
     }
 
-    // ---- SAISONS
+    private (string, Color) Name(string name) => (ForFont(name), avatars.ColorOf(name));
 
-    private void RenderSeasons(RectangleF body)
+    private static (string, Color) KillDeath(string text, bool good) =>
+        (text, text == "-" ? Dim : (good ? Good : Bad));
+
+    // ------------------------------------------------------------------ DETAIL DU SOIR
+
+    private void RenderDetail(Box body)
     {
-      int columns = SeasonColumns;
-      float width = (body.Width - 4f * (columns - 1)) / columns;
-      int longest = 0;
-
-      for (int i = 0; i < columns; i++)
+      List<TowerStatsView.TonightRow> rows = view.Tonight.Rows;
+      var cols = new List<Col>
       {
-        TowerStatsView.SeasonView s = view.Seasons[seasonFirst + i];
-        float x = body.X + i * (width + 4f);
-        if (i > 0)
-          Draw.Rect(x - 2.5f, body.Y, 1f, body.Height, Frame * 0.4f);
-        longest = Math.Max(longest, RenderSeason(s, x, body.Y, width, body.Bottom));
-      }
-      maxScroll[1] = longest;
-      scroll[1] = Math.Min(scroll[1], longest);
-
-      if (view.Seasons.Count > columns)
-      {
-        string more = (seasonFirst > 0 ? "< " : "") + $"{seasonFirst + 1}-{seasonFirst + columns} / {view.Seasons.Count}" + (seasonFirst + columns < view.Seasons.Count ? " >" : "");
-        Right(more, body.Right, body.Bottom - 4f, Dim);
-      }
-    }
-
-    /// <summary>Une colonne de saison ; rend le nombre de lignes qui ne tiennent pas.</summary>
-    private int RenderSeason(TowerStatsView.SeasonView s, float x, float y, float width, float bottom)
-    {
-      Left(Prepare(s.Label, width), x, y + 4f, Gold);
-      Right(Prepare(s.Dates, width / 2f), x + width, y + 4f, Dim);
-      y += 10f;
-      Left(Prepare(s.Summary, width), x, y + 4f, Color.White);
-      if (!string.IsNullOrEmpty(s.Note))
-        Right(Prepare(s.Note, width / 2f), x + width, y + 4f, Dim);
-      y += 11f;
-
-      if (compact)
-      {
-        string line = string.Join("  ", s.Podium.Top.Select((e, i) => $"{i + 1}. {ForFont(e.Name)} {e.Value}"));
-        Left(Fit(line, width), x, y + 4f, Gold);
-        y += 11f;
-      }
-      else
-      {
-        PodiumSteps(new TowerStatsView.Podium { Title = "", Top = s.Podium.Top }, x, y - 8f, width, 54f);
-        y += 48f;
-      }
-
-      float row = compact ? 9f : 11f;
-      var columns = new List<Column>
-      {
-        new Column("JOUEUR", 0f, true), new Column("VICT", 22f), new Column("%", 22f),
-        new Column("SOIR.", 24f), new Column("K/M", 22f), new Column("AUTO", 22f),
+        new Col { Header = "JOUEUR", LeftAlign = true, Cell = r => Name(rows[r].Name) },
+        new Col { Header = "VIC", Group = "CE SOIR", Cell = r => (rows[r].Tonight.ToString(), Gold) },
+        new Col { Header = "K", Group = "CE SOIR", Cell = r => (rows[r].Kills.ToString(), Color.White) },
+        new Col { Header = "M", Group = "CE SOIR", Cell = r => (rows[r].Deaths.ToString(), Color.White) },
+        new Col { Header = "K/M", Group = "CE SOIR", Cell = r => KillDeath(rows[r].KillDeath, rows[r].KillDeathGood) },
       };
-      columns[0] = new Column("JOUEUR", Math.Max(30f, width - columns.Skip(1).Sum(c => c.Width)), true);
-
-      y = TableHeader(columns, x, y);
-      int visible = Math.Max(1, (int)((bottom - 8f - y) / row));
-      int first = Math.Min(scroll[1], Math.Max(0, s.Rows.Count - visible));
-      for (int i = first; i < s.Rows.Count && i < first + visible; i++)
+      if (view.Tonight.Season != null)
       {
-        TowerStatsView.SeasonRow r = s.Rows[i];
-        TableRow(columns, new List<(string, Color)>
-        {
-          (r.Name, Color.White), (r.Wins.ToString(), Gold), (r.Percent, Dim), (r.EveningsWon.ToString(), Color.White),
-          (r.KillDeath, r.KillDeath == "-" ? Dim : (r.KillDeathGood ? Good : Bad)), (r.SelfKills.ToString(), Color.White),
-        }, r.Name, x, y, row, i);
-        y += row;
+        cols.Add(new Col { Header = "VIC", Group = "SAISON", Cell = r => (rows[r].SeasonWins, Color.White) });
+        cols.Add(new Col { Header = "%", Group = "SAISON", Cell = r => (rows[r].SeasonPercent, Color.White) });
       }
-      return Math.Max(0, s.Rows.Count - visible);
+      if (view.AllTime != null)
+      {
+        cols.Add(new Col { Header = "VIC", Group = "TOUS", Cell = r => (rows[r].TotalWins, Color.White) });
+        cols.Add(new Col { Header = "%", Group = "TOUS", Cell = r => (rows[r].TotalPercent, Color.White) });
+      }
+      Table(cols, rows.Count, body, body.Y + 2f);
     }
 
-    // ---- HISTORIQUE
+    // ------------------------------------------------------------------ TITRES DU SOIR
 
-    private void RenderHistory(RectangleF body)
+    private void RenderTitles(Box body)
+    {
+      List<TowerStatsView.AwardView> awards = view.Tonight.Awards;
+      float height = 2f * Line + 3f;
+      int visible = Math.Max(1, (int)(body.Height / height));
+      maxScroll = Math.Max(0, awards.Count - visible);
+      int first = Math.Min(Scroll, maxScroll);
+
+      for (int n = 0; n < visible && first + n < awards.Count; n++)
+      {
+        TowerStatsView.AwardView a = awards[first + n];
+        float y = body.Y + n * height;
+        if ((first + n) % 2 == 1)
+          Draw.Rect(body.X, y, body.Width, height - 1f, Stripe);
+        string title = ForFont(a.Title);
+        if (Width(title) > body.Width / 2f)
+          title = ForFont(a.Short);
+        Left(title, body.X + 2f, y + Line / 2f + 1f, Gold);
+        HoldersRight(a.Holders, body.Right - 3f, y + Line / 2f + 1f, body.Width - Width(title) - 12f);
+        string value = ForFont(a.Value);
+        if (Width(value) > body.Width - 4f)
+          value = ForFont(a.Number);
+        Left(value, body.X + 2f, y + Line + Line / 2f + 1f, Dim);
+      }
+      ScrollHint(body.Right, body.Y, visible * height, first, maxScroll);
+    }
+
+    // ------------------------------------------------------------------ SAISON / TOUS LES TEMPS
+
+    private void RenderPeriod(Box body, TowerStatsView.PeriodView period)
+    {
+      float y = body.Y;
+      Left(ForFont(period.Summary), body.X, y + Line / 2f, Color.White);
+      y += Line;
+      if (!string.IsNullOrEmpty(period.Note))
+      {
+        Left(Prepare(period.Note, body.Width), body.X, y + Line / 2f, Dim);
+        y += Line;
+      }
+
+      if (!many)
+        y = Podium(period.Ranking.Entries, body.X, y + 1f, body.Width) + 2f;
+      else
+        y += 2f;
+
+      List<TowerStatsView.PeriodRow> rows = period.Rows;
+      var cols = new List<Col>
+      {
+        new Col { Header = "", LeftAlign = true, Cell = r => ((r + 1).ToString(), r < 3 ? Medals[r] : Dim) },
+        new Col { Header = "JOUEUR", LeftAlign = true, Cell = r => Name(rows[r].Name) },
+        new Col { Header = "VIC", Cell = r => (rows[r].Wins.ToString(), Gold) },
+        new Col { Header = "%", Cell = r => (rows[r].Percent, Color.White) },
+        new Col { Header = "SOIREES", Cell = r => (rows[r].EveningsWon.ToString(), Color.White) },
+        new Col { Header = "K/M", Cell = r => KillDeath(rows[r].KillDeath, rows[r].KillDeathGood) },
+        new Col { Header = "AUTO", Cell = r => (rows[r].SelfKills.ToString(), Color.White) },
+      };
+      Table(cols, rows.Count, body, y);
+    }
+
+    // ------------------------------------------------------------------ HISTORIQUE
+
+    private void RenderHistory(Box body)
     {
       TowerStatsView.HistoryView h = view.History;
+      float dateWidth = Width("00/00/00") + 10f;
+      int n = Math.Max(1, h.Columns.Count);
+      float col = Math.Min(64f, (body.Width - dateWidth) / n);
+      float total = dateWidth + col * h.Columns.Count;
+      float x0 = body.X + (body.Width - total) / 2f;
       float y = body.Y;
 
-      // Soirees gagnees (tous temps), avatar et nombre.
-      Left("SOIREES GAGNEES", body.X, y + 4f, Dim);
-      y += 10f;
-      float slot = Math.Min(36f, body.Width / Math.Max(1, h.EveningsWon.Count));
-      for (int i = 0; i < h.EveningsWon.Count; i++)
-      {
-        TowerStatsView.Entry e = h.EveningsWon[i];
-        float cx = body.X + slot * i + slot / 2f;
-        if (compact)
-        {
-          avatars.DrawFace(e.Name, cx - 6f, y + 6f);
-          Left(e.Value.ToString(), cx + 1f, y + 6f, i == 0 ? Gold : Color.White);
-        }
-        else
-        {
-          avatars.DrawFull(e.Name, cx, y + 13f);
-          Center(e.Value.ToString(), cx, y + 31f, i == 0 ? Gold : Color.White);
-        }
-      }
-      y += compact ? 14f : 38f;
-
-      // Le tableau : DATE puis une colonne par joueur, titree par son visage.
-      float dateWidth = 40f;
-      float col = Math.Min(32f, (body.Width - dateWidth - 3f) / Math.Max(1, h.Columns.Count));
-      Left("DATE", body.X + 1f, y + 5f, Dim);
+      Left("DATE", x0 + 2f, y + Line / 2f, Dim);
       for (int i = 0; i < h.Columns.Count; i++)
-        avatars.DrawFace(h.Columns[i], body.X + dateWidth + col * i + col / 2f, y + 5f);
-      HLine(body.X, y + 11f, dateWidth + col * h.Columns.Count, Frame * 0.4f);
-      y += 12f;
-
-      float row = compact ? 9f : 10f;
-      int lines = h.Rows.Count + (h.Truncated ? 1 : 0);
-      int visible = Math.Max(1, (int)((body.Bottom - y) / row));
-      maxScroll[2] = Math.Max(0, lines - visible);
-      scroll[2] = Math.Min(scroll[2], maxScroll[2]);
-
-      for (int n = 0; n < visible && scroll[2] + n < lines; n++)
       {
-        int index = scroll[2] + n;
-        float cy = y + n * row + row / 2f;
+        string name = ForFont(h.Columns[i]);
+        string label = many || Width(name) > col - 4f ? name.Substring(0, Math.Min(2, name.Length)) : name;
+        Center(label, x0 + dateWidth + col * i + col / 2f, y + Line / 2f, avatars.ColorOf(h.Columns[i]));
+      }
+      y += Line + 1f;
+      HLine(x0, y - 1f, total, Frame * 0.5f);
+
+      int lines = h.Rows.Count + (h.Truncated ? 1 : 0);
+      int visible = Math.Max(1, (int)((body.Bottom - y) / Row));
+      maxScroll = Math.Max(0, lines - visible);
+      int first = Math.Min(Scroll, maxScroll);
+
+      for (int k = 0; k < visible && first + k < lines; k++)
+      {
+        int index = first + k;
+        float cy = y + k * Row + Row / 2f;
         if (index >= h.Rows.Count)
         {
-          Left("...", body.X + 1f, cy, Dim);
+          Left("...", x0 + 2f, cy, Dim);
           break;
         }
         TowerStatsView.HistoryRow r = h.Rows[index];
         if (index % 2 == 1)
-          Draw.Rect(body.X, y + n * row, dateWidth + col * h.Columns.Count, row, Stripe);
-        Left(ForFont(r.Date), body.X + 1f, cy, Color.White);
+          Draw.Rect(x0, y + k * Row, total, Row, Stripe);
+        Left(r.Date, x0 + 2f, cy, Color.White);
         for (int i = 0; i < h.Columns.Count; i++)
         {
           bool winner = r.Winners.Contains(h.Columns[i]);
-          Center(r.Wins[i].ToString(), body.X + dateWidth + col * i + col / 2f, cy, winner ? Gold : Dim);
+          Center(r.Wins[i].ToString(), x0 + dateWidth + col * i + col / 2f, cy, winner ? Gold : Dim);
         }
       }
-      ScrollHint(body.Right, y, visible * row, scroll[2], maxScroll[2]);
+      ScrollHint(body.Right, y, visible * Row, first, maxScroll);
     }
   }
 }
