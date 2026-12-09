@@ -66,6 +66,7 @@ namespace TFModFortRiseWinCounters
       //TFModFortRiseWinCounters.Logger.Info($"MyVersusMatchResults StartNew ");
 
       Task.Factory.StartNew(() => TFModFortRiseWinCountersModule.SaveCurrentResult());
+      TowerStatsEndScreen.Attach(__instance, winCounter.matchsResults.Count);
 
       // Ajouter un Entity pour surveiller les inputs du bouton Y
       // Utiliser un Alarm car self.Scene peut être null dans le constructeur
