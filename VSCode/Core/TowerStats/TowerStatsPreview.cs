@@ -123,9 +123,10 @@ namespace TFModFortRiseWinCounters
       public override void Render()
       {
         base.Render();
-        float w = TowerStatsEndScreen.CurrentArea().Center.X * 2f;
-        Draw.Rect(0f, 0f, w, 240f, new Color(28, 20, 44));
-        Draw.TextCentered(TFGame.Font, "APERCU TOWERSTATS (F9)", new Vector2(w / 2f, 6f), Color.Gray * 0.6f);
+        // Tout ce que la camera montre, bandes de WiderSet comprises.
+        Rectangle view = TowerStatsEndScreen.VisibleRect(Scene);
+        Draw.Rect(view.X, view.Y, view.Width, view.Height, new Color(28, 20, 44));
+        Draw.TextCentered(TFGame.Font, "APERCU TOWERSTATS (F9)", new Vector2(view.Center.X, view.Y + 6f), Color.Gray * 0.6f);
       }
     }
 
@@ -190,9 +191,12 @@ namespace TFModFortRiseWinCounters
         try
         {
           if (pages != null)
-            pages.Render(TowerStatsEndScreen.CurrentArea());
+          {
+            TowerStatsEndScreen.LogPlacement(Scene, "apercu F9");
+            pages.Render(TowerStatsEndScreen.CurrentArea(Scene));
+          }
           else
-            Draw.TextCentered(TFGame.Font, message ?? "", new Vector2(TowerStatsEndScreen.CurrentArea().Center.X, 120f), Color.Gray);
+            Draw.TextCentered(TFGame.Font, message ?? "", new Vector2(TowerStatsEndScreen.CurrentArea(Scene).Center.X, TowerStatsEndScreen.CurrentArea(Scene).Center.Y), Color.Gray);
         }
         catch (Exception ex)
         {

@@ -30,15 +30,60 @@ namespace TFModFortRiseWinCounters
     public static Rectangle Area = new Rectangle(2, 14, 316, 200);
 
     /// <summary>
-    /// <see cref="Area"/>, recentree sur la largeur reelle de l'ecran : 320 d'ordinaire,
-    /// plus avec WiderSet (420). La mise en page reste pensee pour 320.
+    /// <see cref="Area"/> en coordonnees de la scene, centree sur ce que la camera montre.
+    ///
+    /// Le panneau est dessine avec la camera de la scene. Avec WiderSet, l'ecran fait
+    /// 420 de large et, hors partie large, la camera est a x = -50 : la zone de jeu de
+    /// 320 va de 0 a 320 dans la scene, et des bandes de WiderSet remplissent les cotes.
+    /// Centrer sur l'ecran sans tenir compte de la camera decalait tout de 50 pixels.
     /// </summary>
-    public static Rectangle CurrentArea()
+    public static Rectangle CurrentArea(Scene scene)
+    {
+      Rectangle view = VisibleRect(scene);
+      return new Rectangle(view.Center.X - Area.Width / 2, view.Y + Area.Y, Area.Width, Area.Height);
+    }
+
+    /// <summary>Le rectangle de la scene que la camera montre (largeur reelle de l'ecran, 320 ou 420).</summary>
+    public static Rectangle VisibleRect(Scene scene)
     {
       int width = 320;
-      try { width = Math.Max(320, Engine.Instance?.Screen?.Width ?? 320); }
+      int height = 240;
+      float x = 0f;
+      float y = 0f;
+      try
+      {
+        width = Engine.Instance?.Screen?.Width ?? 320;
+        height = Engine.Instance?.Screen?.Height ?? 240;
+        Camera camera = scene?.Camera;
+        if (camera != null)
+        {
+          float zoom = camera.Zoom > 0f ? camera.Zoom : 1f;
+          x = camera.Position.X - camera.Origin.X / zoom;
+          y = camera.Position.Y - camera.Origin.Y / zoom;
+          width = (int)Math.Round(width / zoom);
+          height = (int)Math.Round(height / zoom);
+        }
+      }
       catch (Exception) { }
-      return new Rectangle((width - Area.Width) / 2, Area.Y, Area.Width, Area.Height);
+      return new Rectangle((int)Math.Round(x), (int)Math.Round(y), width, height);
+    }
+
+    private static bool cameraLogged;
+
+    /// <summary>Une fois par lancement : la camera et l'ecran, pour verifier le placement en jeu.</summary>
+    public static void LogPlacement(Scene scene, string where)
+    {
+      if (cameraLogged)
+        return;
+      cameraLogged = true;
+      try
+      {
+        Camera c = scene?.Camera;
+        TFModFortRiseWinCounters.Logger.Info(
+            $"[TowerStats] placement ({where}) : ecran {Engine.Instance?.Screen?.Width}x{Engine.Instance?.Screen?.Height}, " +
+            $"camera pos={c?.Position} origin={c?.Origin} zoom={c?.Zoom}, visible={VisibleRect(scene)}, panneau={CurrentArea(scene)}");
+      }
+      catch (Exception) { }
     }
 
     private readonly VersusMatchResults results;
@@ -161,7 +206,8 @@ namespace TFModFortRiseWinCounters
 
       try
       {
-        pages.Render(CurrentArea());
+        LogPlacement(Scene, "fin de match");
+        pages.Render(CurrentArea(Scene));
       }
       catch (Exception ex)
       {
