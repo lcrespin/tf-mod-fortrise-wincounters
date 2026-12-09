@@ -136,7 +136,16 @@ internal static class Program
     ok &= Expect("date courte", "09/12", TowerStatsView.ShortDate("09/12/2026", "2026-12-09"));
     ok &= Expect("titre court", "SERIE", TowerStatsView.ShortTitle("Meilleure série"));
 
-    using JsonDocument sample = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "towerstats-sample.json")));
+    ok &= Expect("accents : serie", "MEILLEURE SERIE", TowerStatsView.StripAccents("Meilleure série"));
+    ok &= Expect("accents : d'affilee", "VICTOIRES D'AFFILEE", TowerStatsView.StripAccents("victoires d’affilée"));
+    ok &= Expect("accents : e e e a c u i o", "E E E A C U I O", TowerStatsView.StripAccents("é è ê à ç ù î ô"));
+    ok &= Expect("accents : ligatures", "COEUR AE", TowerStatsView.StripAccents("cœur æ"));
+
+    string sampleText = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "towerstats-sample.json"));
+    ok &= Expect("exemple : aucun accent abime (Ã)", "False", sampleText.Contains('Ã').ToString());
+    ok &= Expect("exemple : accents reels presents", "True", sampleText.Contains("série").ToString());
+
+    using JsonDocument sample = JsonDocument.Parse(sampleText);
     foreach ((string variant, int players) in new[] { ("two", 2), ("three", 3), ("four", 4), ("eight", 8) })
     {
       TowerStatsEndScreenData data = TowerStatsEndScreenData.FromJson(sample.RootElement.GetProperty(variant).GetRawText());

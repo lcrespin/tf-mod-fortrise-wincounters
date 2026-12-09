@@ -378,6 +378,38 @@ namespace TFModFortRiseWinCounters
       return formatted ?? iso ?? "";
     }
 
+    /// <summary>Lettres que la decomposition Unicode ne ramene pas a une lettre simple.</summary>
+    private static readonly Dictionary<char, string> Ligatures = new()
+    {
+      ['Œ'] = "OE", ['œ'] = "OE", ['Æ'] = "AE", ['æ'] = "AE", ['ß'] = "SS",
+      ['’'] = "'", ['‘'] = "'", ['«'] = "\"", ['»'] = "\"", ['→'] = ">",
+      ['–'] = "-", ['—'] = "-", ['…'] = "...", [' '] = " ",
+    };
+
+    /// <summary>
+    /// Majuscules sans accents, pour la police du jeu : "Meilleure série" donne
+    /// "MEILLEURE SERIE", "d'affilée" "D'AFFILEE" ; e, e, e, a, c... donnent E, E, E, A, C.
+    /// Ne retire pas les caracteres absents de la police : c'est le role du dessin.
+    /// </summary>
+    public static string StripAccents(string text)
+    {
+      if (string.IsNullOrEmpty(text))
+        return "";
+
+      var mapped = new System.Text.StringBuilder(text.Length);
+      foreach (char c in text)
+        mapped.Append(Ligatures.TryGetValue(c, out string s) ? s : c.ToString());
+
+      string decomposed = mapped.ToString().Normalize(System.Text.NormalizationForm.FormD);
+      var kept = new System.Text.StringBuilder(decomposed.Length);
+      foreach (char c in decomposed)
+      {
+        if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+          kept.Append(c);
+      }
+      return kept.ToString().Normalize(System.Text.NormalizationForm.FormC).ToUpperInvariant();
+    }
+
     public static string FormatNumber(double value)
     {
       return Math.Abs(value % 1) < 0.0001

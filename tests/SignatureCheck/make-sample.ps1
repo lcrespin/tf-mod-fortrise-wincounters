@@ -1,10 +1,12 @@
-# Fabrique ModFile/towerstats-sample.json : quatre reponses POST d'exemple (2, 3, 4 et 8 joueurs),
+﻿# Fabrique ModFile/towerstats-sample.json : quatre reponses POST d'exemple (2, 3, 4 et 8 joueurs),
 # au format du contrat (evening, season, snapshot, group), avec des NOMS FICTIFS.
 # Sert a l'apercu F9 (F10 passe de l'une a l'autre) et aux tests de SignatureCheck.
 #
 #   powershell -ExecutionPolicy Bypass -File tests\SignatureCheck\make-sample.ps1
 #
 # Les chiffres sont tires au hasard avec une graine fixe : le fichier est reproductible.
+# Ce fichier est en UTF-8 AVEC BOM : sans BOM, PowerShell 5.1 le lit en ANSI et les
+# accents des titres sortent abimes dans l'exemple (serie -> SAARIE en jeu).
 
 $ErrorActionPreference = "Stop"
 # PowerShell 5.1 ecrit sinon les tableaux imbriques en {"value":[...],"Count":n}.
@@ -36,10 +38,10 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
   $kamikaze = $names | Sort-Object { - $combat[$_].self } | Select-Object -First 1
   $awards = @(
     [ordered]@{ emoji = ""; title = "Meilleur tueur"; value = $combat[$best].kill; unit = "kills"; holders = @(, @($best)) },
-    [ordered]@{ emoji = ""; title = "Meilleure sÃ©rie"; value = 3; unit = "victoires d'affilÃ©e"; holders = @(, @($names[0])) },
-    [ordered]@{ emoji = ""; title = "Bourreau"; value = 9; unit = "kills sur la mÃªme cible"; holders = @(, @($names[1], $names[0])) },
+    [ordered]@{ emoji = ""; title = "Meilleure série"; value = 3; unit = "victoires d'affilée"; holders = @(, @($names[0])) },
+    [ordered]@{ emoji = ""; title = "Bourreau"; value = 9; unit = "kills sur la même cible"; holders = @(, @($names[1], $names[0])) },
     [ordered]@{ emoji = ""; title = "Kamikaze"; value = $combat[$kamikaze].self; unit = "auto-kills"; holders = @(, @($kamikaze)) },
-    [ordered]@{ emoji = ""; title = "Clutch"; value = 2; unit = "matchs serrÃ©s"; holders = @(@($names[0]), @($names[$names.Count - 1])) },
+    [ordered]@{ emoji = ""; title = "Clutch"; value = 2; unit = "matchs serrés"; holders = @(@($names[0]), @($names[$names.Count - 1])) },
     [ordered]@{ emoji = ""; title = "Comeback"; value = 2; unit = "victoires de plus en 2e mi-temps"; holders = @(, @($names[$names.Count - 1])) }
   )
 

@@ -31,13 +31,11 @@ namespace TFModFortRiseWinCounters
       if (string.IsNullOrEmpty(text))
         return "";
 
-      string decomposed = text.Replace("→", ">").Normalize(NormalizationForm.FormD).ToUpperInvariant();
-      var kept = new StringBuilder(decomposed.Length);
+      string plain = TowerStatsView.StripAccents(text);
+      var kept = new StringBuilder(plain.Length);
 
-      foreach (char c in decomposed)
+      foreach (char c in plain)
       {
-        if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
-          continue;
         if (c == ' ' || TFGame.Font.Characters.Contains(c))
           kept.Append(c);
       }
