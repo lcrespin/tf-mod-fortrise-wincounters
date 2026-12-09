@@ -137,18 +137,23 @@ internal static class Program
     ok &= Expect("titre court", "SERIE", TowerStatsView.ShortTitle("Meilleure série"));
 
     using JsonDocument sample = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "towerstats-sample.json")));
-    foreach (string variant in new[] { "two", "eight" })
+    foreach ((string variant, int players) in new[] { ("two", 2), ("three", 3), ("four", 4), ("eight", 8) })
     {
       TowerStatsEndScreenData data = TowerStatsEndScreenData.FromJson(sample.RootElement.GetProperty(variant).GetRawText());
       TowerStatsView view = TowerStatsView.Build(data);
-      int expected = variant == "two" ? 2 : 8;
-      ok &= Expect($"{variant} : 3 pages", "3", view.Pages.Count.ToString());
-      ok &= Expect($"{variant} : {expected} lignes", expected.ToString(), view.Tonight.Rows.Count.ToString());
-      ok &= Expect($"{variant} : 3 podiums", "3", view.Tonight.Podiums.Count.ToString());
+      ok &= Expect($"{variant} : {players} joueurs, noms de 6 lettres au plus", "True",
+          (view.Players.Count == players && view.Players.All(n => n.Length <= 6)).ToString());
+      ok &= Expect($"{variant} : pages", "Tonight Detail Titles Season Season AllTime History",
+          string.Join(" ", view.Pages.Select(p => p.Kind)));
+      ok &= Expect($"{variant} : saison en cours sur la page 1", "Saison 2", view.Tonight.Season?.Title ?? "");
       ok &= Expect($"{variant} : tri par victoires du soir", "True",
           view.Tonight.Rows.Zip(view.Tonight.Rows.Skip(1), (a, b) => a.Tonight >= b.Tonight).All(x => x).ToString());
-      ok &= Expect($"{variant} : 3 saisons", "3", view.Seasons.Count.ToString());
+      ok &= Expect($"{variant} : aucune saison 0", "False", view.Seasons.Any(s => s.Label.EndsWith(" 0")).ToString());
     }
+
+    // Une "saison 0" envoyee par un serveur est ecartee (soirees d'avant la S1).
+    ok &= Expect("saison 0 ecartee", "True", TowerStatsView.IsPreSeason(new TowerStatsGroupSeason { Id = "0", Label = "Saison 0" }).ToString());
+    ok &= Expect("saison 1 gardee", "False", TowerStatsView.IsPreSeason(new TowerStatsGroupSeason { Id = "1", Label = "Saison 1" }).ToString());
 
     // La vraie reponse du serveur de test, avec son bloc group.
     TowerStatsIngestResponse real = TowerStatsIngest.ParseResponse(
@@ -159,14 +164,15 @@ internal static class Program
     ok &= Expect("reponse reelle : saison en cours trouvee", "True",
         (realData?.Group?.Seasons.Any(s => s.Id == realData.Group.CurrentSeason) ?? false).ToString());
     ok &= Expect("reponse reelle : colonnes de groupe", "True", realView.Tonight.HasGroupColumns.ToString());
-    ok &= Expect("reponse reelle : 3 pages", "3", realView.Pages.Count.ToString());
+    ok &= Expect("reponse reelle : pages", "Tonight Detail Titles Season AllTime History",
+        string.Join(" ", realView.Pages.Select(p => p.Kind)));
 
-    // Sans bloc group (serveur plus ancien) : CE SOIR seule, sans colonnes de groupe.
+    // Sans bloc group (serveur plus ancien) : les pages du soir seules, sans colonnes de groupe.
     real.Group = null;
     TowerStatsEndScreenData bare = TowerStatsEndScreenData.From(real);
     TowerStatsView bareView = TowerStatsView.Build(bare);
-    ok &= Expect("sans group : 1 page", "1", bareView.Pages.Count.ToString());
-    ok &= Expect("sans group : 1 podium", "1", bareView.Tonight.Podiums.Count.ToString());
+    ok &= Expect("sans group : pages", "Tonight Detail Titles", string.Join(" ", bareView.Pages.Select(p => p.Kind)));
+    ok &= Expect("sans group : pas de bloc saison", "True", (bareView.Tonight.Season == null).ToString());
     ok &= Expect("sans group : pas de colonnes de groupe", "False", bareView.Tonight.HasGroupColumns.ToString());
     return ok;
   }
