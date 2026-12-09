@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Verification hors jeu de l'envoi a towerstats. Aucun paquet : seulement les
+       fichiers du mod qui ne dependent pas de FortRise, compiles tels quels. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../VSCode/Core/TowerStats/TowerStatsSignature.cs" Link="Mod/TowerStatsSignature.cs" />
+    <Compile Include="../../VSCode/Core/TowerStats/TowerStatsIngest.cs" Link="Mod/TowerStatsIngest.cs" />
+    <Compile Include="../../VSCode/Core/TowerStats/TowerStatsIngestResponse.cs" Link="Mod/TowerStatsIngestResponse.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="ingest-test-vector-body.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
