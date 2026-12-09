@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using Microsoft.Xna.Framework;
@@ -30,22 +31,52 @@ namespace TFModFortRiseWinCounters
     {
       if (string.IsNullOrEmpty(text))
         return "";
+      if (fontText.TryGetValue(text, out string cached))
+        return cached;
 
+      HashSet<char> glyphs = Glyphs();
       string plain = TowerStatsView.StripAccents(text);
       var kept = new StringBuilder(plain.Length);
-
       foreach (char c in plain)
       {
-        if (c == ' ' || TFGame.Font.Characters.Contains(c))
+        if (c == ' ' || glyphs.Contains(c))
           kept.Append(c);
       }
 
-      return string.Join(" ", kept.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+      string result = string.Join(" ", kept.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+      Remember(fontText, text, result);
+      return result;
     }
 
     public static float Width(string text)
     {
-      return string.IsNullOrEmpty(text) ? 0f : TFGame.Font.MeasureString(text).X;
+      if (string.IsNullOrEmpty(text))
+        return 0f;
+      if (widths.TryGetValue(text, out float cached))
+        return cached;
+      float width = TFGame.Font.MeasureString(text).X;
+      Remember(widths, text, width);
+      return width;
+    }
+
+    // Le panneau est redessine a chaque image avec les memes textes : conversions et
+    // mesures sont gardees en memoire (MeasureString, la decomposition Unicode et la
+    // recherche dans la liste des caracteres de la police coutent cher a 60 images/s).
+    private static readonly Dictionary<string, string> fontText = new Dictionary<string, string>();
+    private static readonly Dictionary<string, float> widths = new Dictionary<string, float>();
+    private static HashSet<char> glyphs;
+
+    private static HashSet<char> Glyphs()
+    {
+      return glyphs ??= new HashSet<char>(TFGame.Font.Characters);
+    }
+
+    /// <summary>Garde une valeur ; vide le cache s'il grossit trop (textes toujours nouveaux).</summary>
+    private static void Remember<T>(Dictionary<string, T> cache, string key, T value)
+    {
+      if (cache.Count > 4000)
+        cache.Clear();
+      cache[key] = value;
     }
 
     /// <summary>Coupe un texte DEJA passe par ForFont pour qu'il tienne dans maxWidth, avec un point final.</summary>
@@ -92,11 +123,20 @@ namespace TFModFortRiseWinCounters
     {
       if (string.IsNullOrEmpty(text))
         return;
-      Vector2 size = TFGame.Font.MeasureString(text);
+      Vector2 size = new Vector2(Width(text), LineHeight());
       var topLeft = new Vector2(
           (float)Math.Round(at.X - size.X * justify.X),
           (float)Math.Round(at.Y - size.Y * justify.Y));
       Draw.OutlineTextJustify(TFGame.Font, text, topLeft, color, Color.Black, Vector2.Zero, 1f);
+    }
+
+    private static float lineHeight;
+
+    private static float LineHeight()
+    {
+      if (lineHeight <= 0f)
+        lineHeight = TFGame.Font.MeasureString("A").Y;
+      return lineHeight;
     }
 
     public static void HLine(float x, float y, float width, Color color)

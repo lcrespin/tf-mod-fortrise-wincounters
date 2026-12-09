@@ -53,10 +53,12 @@ namespace TFModFortRiseWinCounters
 
     private static void Update_patch()
     {
+      // Appele a chaque image, partie comprise : sortir tout de suite, sans rien allouer,
+      // tant que F9 n'est pas presse.
+      if (MInput.Keyboard == null || !MInput.Keyboard.Pressed(PreviewKey)) return;
+
       var settings = TFModFortRiseWinCountersModule.Settings;
       if (settings == null || !settings.showTowerStats) return;
-
-      if (MInput.Keyboard == null || !MInput.Keyboard.Pressed(PreviewKey)) return;
 
       if (Engine.Instance?.Scene is MainMenu menu)
       {
@@ -192,8 +194,9 @@ namespace TFModFortRiseWinCounters
         {
           if (pages != null)
           {
-            TowerStatsEndScreen.LogPlacement(Scene, "apercu F9");
-            pages.Render(TowerStatsEndScreen.CurrentArea(Scene));
+            Rectangle panel = TowerStatsEndScreen.CurrentArea(Scene);
+            TowerStatsEndScreen.LogPlacement(Scene, "apercu F9", panel);
+            pages.Render(panel);
           }
           else
             Draw.TextCentered(TFGame.Font, message ?? "", new Vector2(TowerStatsEndScreen.CurrentArea(Scene).Center.X, TowerStatsEndScreen.CurrentArea(Scene).Center.Y), Color.Gray);
