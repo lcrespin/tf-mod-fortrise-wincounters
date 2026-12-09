@@ -1,3 +1,5 @@
 release
 release*.zip
 ModFile/settings.json
+
+script/config.local.bat

@@ -1,0 +1,6 @@
+rem Copier ce fichier en config.local.bat (ignore par git) et adapter.
+rem Seules les variables de base de config.bat sont a redefinir ici.
+set REPO_DRIVE=C:
+set REPO_PATH=C:\chemin\vers\tf-mod-fortrise-wincounters\
+rem set TOWERFALL_DRIVE=C:
+rem set TOWERFALL_PATH="C:\Program Files (x86)\Steam\steamapps\common\TowerFall\FortRise\"
