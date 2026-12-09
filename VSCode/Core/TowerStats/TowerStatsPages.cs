@@ -246,32 +246,6 @@ namespace TFModFortRiseWinCounters
       return y + ((rest.Count + columns - 1) / columns) * Line;
     }
 
-    /// <summary>Un titre de la page 1 : nom court (jaune) et joueur(s) en couleur, valeur dessous.</summary>
-    private void AwardCell(TowerStatsView.AwardView award, float x, float y, float width)
-    {
-      string title = ForFont(award.Short);
-      string value = ForFont(award.Value);
-      string number = ForFont(award.Number);
-      float line1 = y + Line / 2f;
-      float line2 = y + Line + Line / 2f;
-      Left(title, x, line1, Gold);
-
-      // Le joueur a cote du titre s'il tient ; sinon (bourreau "A > B"...) sur la 2e
-      // ligne, a droite, et la valeur se reduit a son nombre.
-      float firstGroup = HoldersWidth(award.Holders, 1);
-      if (Width(title) + 6f + firstGroup <= width)
-      {
-        HoldersRight(award.Holders, x + width, line1, width - Width(title) - 6f);
-        Left(Width(value) <= width ? value : number, x, line2, Dim);
-      }
-      else
-      {
-        float room = width - Width(number) - 6f;
-        HoldersRight(award.Holders, x + width, line2, room);
-        Left(Width(value) + 6f + Math.Min(room, firstGroup) <= width ? value : number, x, line2, Dim);
-      }
-    }
-
     /// <summary>Largeur des <paramref name="groups"/> premiers groupes de detenteurs, separateurs compris.</summary>
     private static float HoldersWidth(List<List<string>> holders, int groups)
     {
@@ -287,26 +261,46 @@ namespace TFModFortRiseWinCounters
     }
 
     /// <summary>
-    /// Les detenteurs, alignes a droite, chacun dans sa couleur : "A > B" pour un groupe,
-    /// des virgules entre les egalites. Ce qui ne tient pas devient "+N" ; si meme le
-    /// premier groupe ne tient pas, seul son premier nom est ecrit.
+    /// Un titre de la page 1, groupe comme sur la maquette : le titre (jaune) suivi du
+    /// joueur (en couleur) sur la 1re ligne, la valeur (gris) dessous.
     /// </summary>
-    private void HoldersRight(List<List<string>> holders, float right, float y, float maxWidth)
+    private void AwardCell(TowerStatsView.AwardView award, float x, float y, float width)
     {
-      if (holders.Count > 0 && HoldersWidth(holders, 1) > maxWidth)
+      string title = ForFont(award.Short);
+      string value = ForFont(award.Value);
+      float line1 = y + Line / 2f;
+      float line2 = y + Line + Line / 2f;
+
+      Left(title, x, line1, Gold);
+      float gap = Width("  ");
+      DrawParts(HoldersParts(award.Holders, width - Width(title) - gap), x + Width(title) + gap, line1);
+      Left(Width(value) <= width ? value : ForFont(award.Number), x, line2, Dim);
+    }
+
+    /// <summary>
+    /// Les detenteurs, chacun dans sa couleur : "A > B" pour un groupe, des virgules entre
+    /// les egalites. Ce qui ne tient pas dans <paramref name="maxWidth"/> devient "+N" ; si
+    /// meme le premier groupe ne tient pas, seul son premier nom est ecrit.
+    /// </summary>
+    private List<(string Text, Color Color)> HoldersParts(List<List<string>> holders, float maxWidth)
+    {
+      var parts = new List<(string Text, Color Color)>();
+      if (holders.Count == 0)
+        return parts;
+
+      if (HoldersWidth(holders, 1) > maxWidth)
       {
         string first = holders[0][0];
-        string more = holders.Count > 1 ? " +" + (holders.Count - 1) : "";
-        Right(more, right, y, Dim);
-        Right(ForFont(first), right - Width(more), y, avatars.ColorOf(first));
-        return;
+        parts.Add((ForFont(first), avatars.ColorOf(first)));
+        if (holders[0].Count > 1 || holders.Count > 1)
+          parts.Add((" +" + (holders[0].Count - 1 + holders.Count - 1), Dim));
+        return parts;
       }
 
-      var parts = new List<(string Text, Color Color)>();
       int shown = 0;
       for (int g = 0; g < holders.Count; g++)
       {
-        var candidate = new List<(string, Color)>(parts);
+        var candidate = new List<(string Text, Color Color)>(parts);
         if (g > 0)
           candidate.Add((", ", Dim));
         for (int n = 0; n < holders[g].Count; n++)
@@ -316,20 +310,30 @@ namespace TFModFortRiseWinCounters
           candidate.Add((ForFont(holders[g][n]), avatars.ColorOf(holders[g][n])));
         }
         string more = g + 1 < holders.Count ? " +" + (holders.Count - g - 1) : "";
-        if (g > 0 && candidate.Sum(p => Width(p.Item1)) + Width(more) > maxWidth)
+        if (g > 0 && candidate.Sum(p => Width(p.Text)) + Width(more) > maxWidth)
           break;
         parts = candidate;
         shown = g + 1;
       }
       if (shown < holders.Count)
         parts.Add((" +" + (holders.Count - shown), Dim));
+      return parts;
+    }
 
-      float x = right - parts.Sum(p => Width(p.Text));
+    private static void DrawParts(List<(string Text, Color Color)> parts, float x, float y)
+    {
       foreach ((string text, Color color) in parts)
       {
         Left(text, x, y, color);
         x += Width(text);
       }
+    }
+
+    /// <summary>Les detenteurs alignes a droite (page TITRES DU SOIR).</summary>
+    private void HoldersRight(List<List<string>> holders, float right, float y, float maxWidth)
+    {
+      List<(string Text, Color Color)> parts = HoldersParts(holders, maxWidth);
+      DrawParts(parts, right - parts.Sum(p => Width(p.Text)), y);
     }
 
     // ------------------------------------------------------------------ tableaux
