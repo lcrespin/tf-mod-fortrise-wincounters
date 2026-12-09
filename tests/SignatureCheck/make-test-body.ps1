@@ -8,7 +8,11 @@
 
 param(
   [ValidateRange(1, 3)][int]$Matches = 1,
-  [Parameter(Mandatory = $true)][string]$Out
+  [Parameter(Mandatory = $true)][string]$Out,
+  # Jour de la photo (aujourd'hui par defaut ; le serveur accepte aussi la veille).
+  [datetime]$Day = (Get-Date).Date,
+  # Heure de value.date : une heure plus ancienne donne une photo "depassee" (superseded).
+  [ValidateRange(0, 23)][int]$Hour = (Get-Date).Hour
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,7 +35,7 @@ function New-Stats($name) {
   }
 }
 
-$now = Get-Date
+$now = $Day.Date.AddHours($Hour)
 $today = $now.ToString("yyyy-MM-dd")
 $wins = [ordered]@{
   DAVID = @($played | Where-Object { $_.winner -eq "DAVID" }).Count

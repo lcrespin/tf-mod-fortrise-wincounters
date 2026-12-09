@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
@@ -80,8 +81,90 @@ internal static class Program
     ok &= Expect("Retry-After plafonne a 15 min", "00:15:00",
         TowerStatsIngest.RetryDelay(0, TimeSpan.FromHours(1), new Random(1))?.ToString() ?? "");
 
+    ok &= CheckStrictRule();
+    ok &= CheckView();
+
     Console.WriteLine(ok ? "\nTOUT EST BON" : "\nECHEC");
     return ok ? 0 : 1;
+  }
+
+  /// <summary>
+  /// La regle stricte contre les reponses reelles du serveur de test (captured/),
+  /// envoyees dans cet ordre : 1 match, le meme, 2 matchs, 1 match plus ancien,
+  /// faux secret, puis de nouveau le 1er.
+  /// </summary>
+  private static bool CheckStrictRule()
+  {
+    Console.WriteLine("\n-- regle stricte (reponses capturees)");
+    string dir = Path.Combine(AppContext.BaseDirectory, "captured");
+    TowerStatsIngestResponse Load(string name) =>
+        TowerStatsIngest.ParseResponse(File.ReadAllText(Path.Combine(dir, "response-" + name + ".json")));
+
+    TowerStatsIngestResponse first = Load("01-stored");
+    string id = first?.Snapshot?.Id ?? "?";
+    string date = first?.Snapshot?.Date ?? "?";
+    var one = new TowerStatsExpected(id, date, 1);
+    var two = new TowerStatsExpected(id, date, 2);
+
+    bool ok = true;
+    ok &= Expect("01 stored, 1 match -> accepte", "", TowerStatsResult.Check(one, first) ?? "");
+    ok &= Expect("02 duplicate, 1 match -> accepte", "", TowerStatsResult.Check(one, Load("02-duplicate")) ?? "");
+    ok &= Expect("03 stored, 2 matchs -> accepte", "", TowerStatsResult.Check(two, Load("03-stored")) ?? "");
+    ok &= Refused("03 pour une photo a 1 match -> refuse", TowerStatsResult.Check(one, Load("03-stored")));
+    ok &= Refused("04 superseded -> refuse", TowerStatsResult.Check(one, Load("04-superseded")));
+    ok &= Refused("05 401 -> refuse", TowerStatsResult.Check(two, Load("05-unauthorized")));
+    ok &= Refused("06 duplicate d'une photo plus ancienne -> refuse", TowerStatsResult.Check(one, Load("06-duplicate-of-older")));
+    ok &= Refused("autre equipe -> refuse", TowerStatsResult.Check(new TowerStatsExpected(id + "-X", date, 1), first));
+    ok &= Refused("autre jour -> refuse", TowerStatsResult.Check(new TowerStatsExpected(id, "2000-01-01", 1), first));
+    ok &= Expect("nombre de matchs relu dans value", "2",
+        TowerStatsExpected.CountMatches("{\"matchsResults\":[{\"A\":1},{\"A\":2}]}").ToString());
+    ok &= Expect("lecture de la soiree capturee", "True", (TowerStatsEndScreenData.From(first) != null).ToString());
+    return ok;
+  }
+
+  /// <summary>Les calculs de l'ecran de fin, sur l'exemple livre avec le mod.</summary>
+  private static bool CheckView()
+  {
+    Console.WriteLine("\n-- ecran de fin (exemple)");
+    bool ok = true;
+
+    ok &= Expect("% 1/3", "33%", TowerStatsView.Percent(1, 3));
+    ok &= Expect("% sans match", "-", TowerStatsView.Percent(0, 0));
+    ok &= Expect("K/M 3/2", "1.5", TowerStatsView.KillDeath(3, 2, true).Text);
+    ok &= Expect("K/M < 1 en rouge", "False", TowerStatsView.KillDeath(1, 2, true).Good.ToString());
+    ok &= Expect("K/M sans mort", "-", TowerStatsView.KillDeath(5, 0, true).Text);
+    ok &= Expect("date courte", "09/12", TowerStatsView.ShortDate("09/12/2026", "2026-12-09"));
+    ok &= Expect("titre court", "SERIE", TowerStatsView.ShortTitle("Meilleure série"));
+
+    using JsonDocument sample = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "towerstats-sample.json")));
+    foreach (string variant in new[] { "two", "eight" })
+    {
+      TowerStatsEndScreenData data = TowerStatsEndScreenData.FromJson(sample.RootElement.GetProperty(variant).GetRawText());
+      TowerStatsView view = TowerStatsView.Build(data);
+      int expected = variant == "two" ? 2 : 8;
+      ok &= Expect($"{variant} : 3 pages", "3", view.Pages.Count.ToString());
+      ok &= Expect($"{variant} : {expected} lignes", expected.ToString(), view.Tonight.Rows.Count.ToString());
+      ok &= Expect($"{variant} : 3 podiums", "3", view.Tonight.Podiums.Count.ToString());
+      ok &= Expect($"{variant} : tri par victoires du soir", "True",
+          view.Tonight.Rows.Zip(view.Tonight.Rows.Skip(1), (a, b) => a.Tonight >= b.Tonight).All(x => x).ToString());
+      ok &= Expect($"{variant} : 3 saisons", "3", view.Seasons.Count.ToString());
+    }
+
+    // Sans bloc group (serveur plus ancien) : CE SOIR seule, sans colonnes de groupe.
+    TowerStatsEndScreenData bare = TowerStatsEndScreenData.From(
+        TowerStatsIngest.ParseResponse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "captured", "response-03-stored.json"))));
+    TowerStatsView bareView = TowerStatsView.Build(bare);
+    ok &= Expect("sans group : 1 page", "1", bareView.Pages.Count.ToString());
+    ok &= Expect("sans group : 1 podium", "1", bareView.Tonight.Podiums.Count.ToString());
+    ok &= Expect("sans group : pas de colonnes de groupe", "False", bareView.Tonight.HasGroupColumns.ToString());
+    return ok;
+  }
+
+  private static bool Refused(string label, string reason)
+  {
+    bool ok = reason != null;
+    Console.WriteLine($"{(ok ? "OK    " : "ECHEC ")} {label}" + (ok ? $" ({reason})" : " : accepte a tort"));
+    return ok;
   }
 
   private static int Send(string[] args)

@@ -33,9 +33,29 @@ namespace TFModFortRiseWinCounters
     [JsonPropertyName("season")]
     public TowerStatsSeason Season { get; set; }
 
+    /// <summary>Echo de la photo recue : sert a verifier que la reponse est bien celle du match.</summary>
+    [JsonPropertyName("snapshot")]
+    public TowerStatsSnapshotEcho Snapshot { get; set; }
+
+    /// <summary>Stats du groupe exact de la soiree, dans son mode (voir TowerStatsEndScreenData).</summary>
+    [JsonPropertyName("group")]
+    public JsonElement? Group { get; set; }
+
     /// <summary>Vrai si la reponse porte une soiree a afficher.</summary>
     [JsonIgnore]
     public bool HasEvening => Evening.HasValue && Evening.Value.ValueKind == JsonValueKind.Object;
+  }
+
+  public class TowerStatsSnapshotEcho
+  {
+    [JsonPropertyName("id")]
+    public string Id { get; set; }
+
+    [JsonPropertyName("date")]
+    public string Date { get; set; }
+
+    [JsonPropertyName("matches")]
+    public int Matches { get; set; }
   }
 
   public class TowerStatsSeason

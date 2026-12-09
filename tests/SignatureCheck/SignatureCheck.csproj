@@ -13,10 +13,15 @@
     <Compile Include="../../VSCode/Core/TowerStats/TowerStatsSignature.cs" Link="Mod/TowerStatsSignature.cs" />
     <Compile Include="../../VSCode/Core/TowerStats/TowerStatsIngest.cs" Link="Mod/TowerStatsIngest.cs" />
     <Compile Include="../../VSCode/Core/TowerStats/TowerStatsIngestResponse.cs" Link="Mod/TowerStatsIngestResponse.cs" />
+    <Compile Include="../../VSCode/Core/TowerStats/TowerStatsEndScreenData.cs" Link="Mod/TowerStatsEndScreenData.cs" />
+    <Compile Include="../../VSCode/Core/TowerStats/TowerStatsResult.cs" Link="Mod/TowerStatsResult.cs" />
+    <Compile Include="../../VSCode/Core/TowerStats/TowerStatsView.cs" Link="Mod/TowerStatsView.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="ingest-test-vector-body.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="captured/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../ModFile/towerstats-sample.json" Link="towerstats-sample.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
