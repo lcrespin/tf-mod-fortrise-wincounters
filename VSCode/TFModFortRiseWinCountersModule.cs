@@ -77,6 +77,7 @@ namespace TFModFortRiseWinCounters
       MigrateStatFiles();
 
       ApiStat = new APIStat(content, SettingsFileName);
+      TowerStatsSender.Configure();
 
       // Les noms de joueurs viennent du mod Profiles, qui a repris ce role a
       // CustomName. L'interop de FortRise construit son proxy sur la forme des
@@ -274,6 +275,7 @@ namespace TFModFortRiseWinCounters
         {
           WriteIndented = true
         });
+        TowerStatsSender.Submit(getTeamName(), today, data);
         if (Settings.useOnlineStat)
         {
           // L'envoi en ligne ne doit pas empecher la sauvegarde locale : avant,
