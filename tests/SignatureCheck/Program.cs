@@ -13,7 +13,8 @@ using TFModFortRiseWinCounters;
 //
 //   dotnet run --project tests\SignatureCheck -- --send <url> <fichier-cle.json> [corps.json]
 //       Envoie une photo signee (par defaut le corps du vecteur) et affiche la
-//       reponse, sans nouvel essai. Le fichier de cle contient {"keyId":"...","secret":"..."} :
+//       reponse, sans nouvel essai (--save-response <fichier> la garde telle quelle).
+//       Le fichier de cle contient {"keyId":"...","secret":"..."} - towerstats.json convient :
 //       le secret ne passe jamais en argument. Seulement vers la machine locale,
 //       sauf avec --allow-remote.
 internal static class Program
@@ -87,7 +88,7 @@ internal static class Program
   {
     if (args.Length < 3)
     {
-      Console.WriteLine("usage : --send <url> <fichier-cle.json> [corps.json] [--allow-remote]");
+      Console.WriteLine("usage : --send <url> <fichier-cle.json> [corps.json] [--save-response <fichier>] [--allow-remote]");
       return 2;
     }
 
@@ -109,7 +110,7 @@ internal static class Program
     string keyId = key.RootElement.GetProperty("keyId").GetString();
     string secret = key.RootElement.GetProperty("secret").GetString();
 
-    string bodyPath = args.Length > 3 && !args[3].StartsWith("--")
+    string bodyPath = args.Length > 3 && !args[3].StartsWith("-")
         ? args[3]
         : Path.Combine(AppContext.BaseDirectory, VectorFile);
     byte[] body = File.ReadAllBytes(bodyPath);
@@ -124,6 +125,12 @@ internal static class Program
     {
       using HttpResponseMessage response = http.Send(request);
       string text = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+      int save = Array.IndexOf(args, "--save-response");
+      if (save > 0 && save + 1 < args.Length)
+      {
+        File.WriteAllText(args[save + 1], text);
+        Console.WriteLine($"reponse enregistree : {args[save + 1]}");
+      }
       TowerStatsIngestResponse parsed = TowerStatsIngest.ParseResponse(text);
       Console.WriteLine($"HTTP {(int)response.StatusCode} -> {TowerStatsIngest.Classify(response.StatusCode)}");
       Console.WriteLine($"reason       : {parsed?.Reason}");
