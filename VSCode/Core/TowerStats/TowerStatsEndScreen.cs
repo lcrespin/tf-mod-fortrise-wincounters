@@ -68,20 +68,19 @@ namespace TFModFortRiseWinCounters
       return new Rectangle((int)Math.Round(x), (int)Math.Round(y), width, height);
     }
 
-    private static bool cameraLogged;
+    private static readonly HashSet<string> placementLogged = new HashSet<string>();
 
-    /// <summary>Une fois par lancement : la camera et l'ecran, pour verifier le placement en jeu.</summary>
-    public static void LogPlacement(Scene scene, string where)
+    /// <summary>Une fois par lancement et par endroit : ecran, camera et panneau, pour verifier le placement en jeu.</summary>
+    public static void LogPlacement(Scene scene, string where, Rectangle panel, string extra = "")
     {
-      if (cameraLogged)
+      if (!placementLogged.Add(where))
         return;
-      cameraLogged = true;
       try
       {
         Camera c = scene?.Camera;
         TFModFortRiseWinCounters.Logger.Info(
             $"[TowerStats] placement ({where}) : ecran {Engine.Instance?.Screen?.Width}x{Engine.Instance?.Screen?.Height}, " +
-            $"camera pos={c?.Position} origin={c?.Origin} zoom={c?.Zoom}, visible={VisibleRect(scene)}, panneau={CurrentArea(scene)}");
+            $"camera pos={c?.Position} origin={c?.Origin} zoom={c?.Zoom}, visible={VisibleRect(scene)}, panneau={panel}{extra}");
       }
       catch (Exception) { }
     }
@@ -96,12 +95,15 @@ namespace TFModFortRiseWinCounters
     private bool broken;
     private bool altLastFrame = true;
     private bool measured;
+    private readonly DynamicData dyn;
+    private Rectangle area = Area;
 
     private TowerStatsEndScreen(VersusMatchResults results, TowerStatsExpected expected) : base(3)
     {
       this.results = results;
       this.expected = expected;
       Depth = results.Depth + 1;
+      dyn = DynamicData.For(results);
     }
 
     /// <summary>
@@ -150,7 +152,6 @@ namespace TFModFortRiseWinCounters
 
       try
       {
-        var dyn = DynamicData.For(results);
         bool settled = dyn.Get<bool>("focused") && !dyn.Get<bool>("tweening");
 
         // L'ecran part (RETOUR, ou fin) : on rend les cadres pour leur animation.
@@ -173,6 +174,8 @@ namespace TFModFortRiseWinCounters
             return;
           }
           pages = new TowerStatsPages(view, TowerStatsAvatars.FromResults(frames));
+          area = AreaAroundFrames(frames);
+          LogPlacement(Scene, "fin de match", area, ", cadres x=" + string.Join("/", frames.Where(fr => fr != null).Select(fr => fr.Position.X.ToString("0"))));
           Measure();
           TFModFortRiseWinCounters.Logger.Info($"[TowerStats] ecran de fin : {view.Pages.Count} page(s), {view.Players.Count} joueur(s)");
         }
@@ -206,13 +209,27 @@ namespace TFModFortRiseWinCounters
 
       try
       {
-        LogPlacement(Scene, "fin de match");
-        pages.Render(CurrentArea(Scene));
+        pages.Render(area);
       }
       catch (Exception ex)
       {
         Fail(ex);
       }
+    }
+
+    /// <summary>
+    /// Sur l'ecran de fin, le panneau se centre sur les cadres du jeu : ils sont places
+    /// symetriquement autour du centre du HUD (x = 160 en 320, 210 en partie large
+    /// WiderSet). La camera et la largeur de l'ecran n'y suffisent pas : avec WiderSet
+    /// l'ecran fait 420 alors que le niveau, et son HUD, restent en 320.
+    /// </summary>
+    private static Rectangle AreaAroundFrames(List<VersusPlayerMatchResults> frames)
+    {
+      float center = 160f;
+      List<VersusPlayerMatchResults> placed = frames.Where(fr => fr != null).ToList();
+      if (placed.Count > 0)
+        center = placed.Average(fr => fr.Position.X);
+      return new Rectangle((int)Math.Round(center - Area.Width / 2f), Area.Y, Area.Width, Area.Height);
     }
 
     public override void Removed()
