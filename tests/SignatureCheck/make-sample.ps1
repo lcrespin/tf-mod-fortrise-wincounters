@@ -1,6 +1,6 @@
-# Fabrique ModFile/towerstats-sample.json : deux reponses POST d'exemple (2 et 8 joueurs),
+# Fabrique ModFile/towerstats-sample.json : quatre reponses POST d'exemple (2, 3, 4 et 8 joueurs),
 # au format du contrat (evening, season, snapshot, group), avec des NOMS FICTIFS.
-# Sert a l'apercu F9 (F10 bascule entre les deux) et aux tests de SignatureCheck.
+# Sert a l'apercu F9 (F10 passe de l'une a l'autre) et aux tests de SignatureCheck.
 #
 #   powershell -ExecutionPolicy Bypass -File tests\SignatureCheck\make-sample.ps1
 #
@@ -11,7 +11,8 @@ $ErrorActionPreference = "Stop"
 Remove-TypeData System.Array -ErrorAction SilentlyContinue
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $rand = New-Object System.Random 42
-$all = @("ALPHA", "BRAVO", "CHARLIE", "DELTA", "ECHO", "FOXTROT", "GOLF", "HOTEL")
+# Prenoms courts (6 lettres au plus) : le design suppose des prenoms de joueurs.
+$all = @("ALPHA", "BRAVO", "DELTA", "ECHO", "KILO", "LIMA", "OSCAR", "TANGO")
 
 function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
   $sorted = $names | Sort-Object
@@ -35,14 +36,14 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
   $kamikaze = $names | Sort-Object { - $combat[$_].self } | Select-Object -First 1
   $awards = @(
     [ordered]@{ emoji = ""; title = "Meilleur tueur"; value = $combat[$best].kill; unit = "kills"; holders = @(, @($best)) },
-    [ordered]@{ emoji = ""; title = "Meilleure série"; value = 3; unit = "victoires d'affilée"; holders = @(, @($names[0])) },
-    [ordered]@{ emoji = ""; title = "Bourreau"; value = 9; unit = "kills sur la même cible"; holders = @(, @($names[1], $names[0])) },
+    [ordered]@{ emoji = ""; title = "Meilleure sÃ©rie"; value = 3; unit = "victoires d'affilÃ©e"; holders = @(, @($names[0])) },
+    [ordered]@{ emoji = ""; title = "Bourreau"; value = 9; unit = "kills sur la mÃªme cible"; holders = @(, @($names[1], $names[0])) },
     [ordered]@{ emoji = ""; title = "Kamikaze"; value = $combat[$kamikaze].self; unit = "auto-kills"; holders = @(, @($kamikaze)) },
-    [ordered]@{ emoji = ""; title = "Clutch"; value = 2; unit = "matchs serrés"; holders = @(@($names[0]), @($names[$names.Count - 1])) },
+    [ordered]@{ emoji = ""; title = "Clutch"; value = 2; unit = "matchs serrÃ©s"; holders = @(@($names[0]), @($names[$names.Count - 1])) },
     [ordered]@{ emoji = ""; title = "Comeback"; value = 2; unit = "victoires de plus en 2e mi-temps"; holders = @(, @($names[$names.Count - 1])) }
   )
 
-  # Le groupe : 3 saisons, tous les temps, historique.
+  # Le groupe : 2 saisons officielles, tous les temps (soirees d'avant la S1 comprises), historique.
   function New-Period([int]$evenings, [int]$perEvening) {
     $m = $evenings * $perEvening
     $p = [ordered]@{}
@@ -57,8 +58,6 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
   $s2.Insert(4, "first_evening", "2026-08-26"); $s2.Insert(5, "last_evening", "2026-12-09")
   $s1 = New-Period 9 12; $s1.Insert(0, "end", "2026-08-14"); $s1.Insert(0, "start", "2025-06-01"); $s1.Insert(0, "label", "Saison 1"); $s1.Insert(0, "id", "1")
   $s1.Insert(4, "first_evening", "2025-06-12"); $s1.Insert(5, "last_evening", "2026-07-30"); $s1.detailed_matches = [int]($s1.matches / 2)
-  $s0 = New-Period 3 10; $s0.Insert(0, "end", "2025-05-31"); $s0.Insert(0, "start", "2024-09-01"); $s0.Insert(0, "label", "Saison 0"); $s0.Insert(0, "id", "0")
-  $s0.Insert(4, "first_evening", "2024-10-03"); $s0.Insert(5, "last_evening", "2025-04-17")
   $allTime = New-Period 18 13; $allTime.Insert(0, "first_evening", "2024-10-03"); $allTime.Insert(1, "last_evening", "2026-12-09")
 
   $history = @()
@@ -86,13 +85,15 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
     snapshot = [ordered]@{ id = "HeadHunters-$id"; date = "2026-12-09"; matches = $matches }
     group = [ordered]@{
       id = $id; mode = "HeadHunters"; mode_label = "Head Hunters"; players = $sorted; current_season = "2"
-      seasons = @($s2, $s1, $s0); all_time = $allTime; history = $history; history_truncated = $false
+      seasons = @($s2, $s1); all_time = $allTime; history = $history; history_truncated = $false
     }
   }
 }
 
 $sample = [ordered]@{
   two = New-Response @("ALPHA", "BRAVO") 9 6
+  three = New-Response @("ALPHA", "BRAVO", "DELTA") 11 9
+  four = New-Response @("ALPHA", "BRAVO", "DELTA", "ECHO") 12 10
   eight = New-Response $all 14 14
 }
 

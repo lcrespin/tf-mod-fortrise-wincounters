@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text.Json;
 using FortRise;
 using HarmonyLib;
@@ -13,7 +13,7 @@ namespace TFModFortRiseWinCounters
   /// Montre l'ecran de fin TowerStats sans jouer : F9 depuis le menu principal.
   ///
   /// Avec "TowerStats: use sample data", l'exemple livre avec le mod
-  /// (towerstats-sample.json, joueurs fictifs) ; F10 bascule entre 2 et 8 joueurs.
+  /// (towerstats-sample.json, joueurs fictifs) ; F10 passe de 2 a 3, 4 puis 8 joueurs.
   /// Sinon, la derniere soiree recue de towerstats pendant cette session de jeu.
   /// CONFIRMER ou RETOUR ramene au menu principal.
   ///
@@ -130,8 +130,9 @@ namespace TFModFortRiseWinCounters
 
     private class Viewer : Entity
     {
+      private static readonly string[] Variants = { "two", "three", "four", "eight" };
       private readonly bool useSample;
-      private bool eight = true;
+      private int variant = Variants.Length - 1;
       private TowerStatsPages pages;
       private string message;
       private bool confirmLastFrame = true;
@@ -145,7 +146,7 @@ namespace TFModFortRiseWinCounters
       private void Load()
       {
         TowerStatsEndScreenData data = useSample
-            ? TowerStatsPreview.Sample(eight ? "eight" : "two")
+            ? TowerStatsPreview.Sample(Variants[variant])
             : TowerStatsSender.LastAccepted;
 
         pages = null;
@@ -175,7 +176,7 @@ namespace TFModFortRiseWinCounters
 
         if (useSample && MInput.Keyboard != null && MInput.Keyboard.Pressed(TowerStatsPreview.SwitchKey))
         {
-          eight = !eight;
+          variant = (variant + 1) % Variants.Length;
           Load();
         }
 
