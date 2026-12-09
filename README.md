@@ -136,6 +136,33 @@ versus match starts, so the game is **frozen** while it waits. Fifteen is alread
 compromise: `HttpWebRequest` defaults to a hundred seconds, and an unreachable server
 used to lock the game up for that long.
 
+## TowerStats (optional)
+
+On top of the Apps Script, the mod can send the same end-of-match snapshot to a
+[towerstats](https://towerstats.cresma.fr/) server, which stores it and computes the
+evening's stats. It is **off unless a `towerstats.json` file exists** on that PC; without
+it, nothing changes.
+
+The file goes in the mod's save folder, next to the `stat/` records — not in `ModFile/`,
+so it never ends up in a release zip:
+
+```
+TowerFall\FortRise\Saves\WinCounters\towerstats.json
+```
+
+```json
+{ "url": "https://towerstats.example/api/snapshots", "keyId": "k1", "secret": "---the key's secret---" }
+```
+
+- Each PC has its own key (`keyId` + `secret`), given by the towerstats server. The secret
+  only signs requests (HMAC-SHA256); it is never sent.
+- Sending happens in the background, never on the game thread. On a network error, a
+  timeout, a 429 or a 5xx it tries again up to three times (about 10 s, 60 s, 5 min); any
+  other refusal is final and logged.
+- It does not depend on "Use Online stat": the Google Sheet keeps working exactly as before.
+- `tests/SignatureCheck` checks the signature against the contract's test vector:
+  `dotnet run --project tests\SignatureCheck`.
+
 ## Build / deployment
 
 | Script | Purpose |
