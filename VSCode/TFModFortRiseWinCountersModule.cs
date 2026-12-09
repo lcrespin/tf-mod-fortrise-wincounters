@@ -34,6 +34,7 @@ namespace TFModFortRiseWinCounters
         typeof(MyStatWarning),
         typeof(MyVersusMatchResults),
         typeof(MyVersusPlayerMatchResults),
+        typeof(TowerStatsPreview),
     ];
 
     //public override Type SettingsType => typeof(TFModFortRiseWinCountersSettings);
@@ -78,6 +79,7 @@ namespace TFModFortRiseWinCounters
 
       ApiStat = new APIStat(content, SettingsFileName);
       TowerStatsSender.Configure();
+      TowerStatsPreview.Configure(content);
 
       // Les noms de joueurs viennent du mod Profiles, qui a repris ce role a
       // CustomName. L'interop de FortRise construit son proxy sur la forme des
