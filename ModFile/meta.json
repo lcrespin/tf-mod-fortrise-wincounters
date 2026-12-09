@@ -8,7 +8,9 @@
     {
       "name": "FortRise",
       "version": "5.3.3"
-    },
+    }
+  ],
+  "optionalDependencies": [
     {
       "name": "Archer",
       "version": "1.1.0"
