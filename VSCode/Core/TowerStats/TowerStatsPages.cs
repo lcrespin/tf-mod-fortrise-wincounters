@@ -322,7 +322,7 @@ namespace TFModFortRiseWinCounters
       List<TowerStatsView.PeriodRow> rows = view.Periods[period].Rows;
       float slot = Math.Min(80f, body.Width / rows.Count);
       float x0 = body.X + (body.Width - slot * rows.Count) / 2f;
-      float foot = body.Bottom - 44f;
+      float foot = body.Bottom - 32f;
       float highest = foot - body.Y - AvatarSize - 16f;
       int best = Math.Max(1, rows[0].Wins);
 
@@ -338,9 +338,8 @@ namespace TFModFortRiseWinCounters
         Center(Prepare(r.Name, slot), cx, top - 5f, avatars.ColorOf(r.Name));
         avatars.DrawFull(r.Name, cx, top - 11f - AvatarSize / 2f);
 
-        Center("VICT.", cx, foot + 7f, Dim);
+        Center(Width("VICTOIRES") <= slot - 2f ? "VICTOIRES" : "VICT.", cx, foot + 7f, Dim);
         Big(r.Wins.ToString(), cx, foot + 19f, r.Rank == 1 ? Gold : Color.White, 2f);
-        Center(r.Percent, cx, foot + 34f, Color.White);
       }
     }
 

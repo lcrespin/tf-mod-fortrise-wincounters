@@ -129,8 +129,6 @@ internal static class Program
     Console.WriteLine("\n-- ecran de fin (exemple)");
     bool ok = true;
 
-    ok &= Expect("% 1/3", "33%", TowerStatsView.Percent(1, 3));
-    ok &= Expect("% sans match", "-", TowerStatsView.Percent(0, 0));
     ok &= Expect("K/M 3/2", "1.50", TowerStatsView.KillDeath(3, 2, true).Text);
     ok &= Expect("K/M < 1 en rouge", "False", TowerStatsView.KillDeath(1, 2, true).Good.ToString());
     ok &= Expect("K/M sans mort", "-", TowerStatsView.KillDeath(5, 0, true).Text);

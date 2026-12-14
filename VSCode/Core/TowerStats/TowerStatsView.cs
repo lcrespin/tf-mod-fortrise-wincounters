@@ -67,7 +67,6 @@ namespace TFModFortRiseWinCounters
       public int Rank;
       public string Name;
       public int Wins;
-      public string Percent;
     }
 
     public class PeriodView
@@ -271,7 +270,6 @@ namespace TFModFortRiseWinCounters
           Rank = above != null && above.Wins == wins ? above.Rank : view.Rows.Count + 1,
           Name = name,
           Wins = wins,
-          Percent = Percent(wins, period.Matches),
         });
       }
       return view;
@@ -304,14 +302,6 @@ namespace TFModFortRiseWinCounters
     private static int Wins(TowerStatsGroupPeriod period, string name)
     {
       return period?.Players != null && period.Players.TryGetValue(name, out TowerStatsGroupPlayer p) ? p?.Wins ?? 0 : 0;
-    }
-
-    /// <summary>Victoires / matchs de la periode, en pourcentage entier ; "-" sans match.</summary>
-    public static string Percent(int wins, int matches)
-    {
-      if (matches <= 0)
-        return "-";
-      return Math.Round(100.0 * wins / matches, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) + "%";
     }
 
     /// <summary>Kills / morts avec deux decimales ; "-" sans stats ou sans mort.</summary>
