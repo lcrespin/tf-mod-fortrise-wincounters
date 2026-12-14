@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text.Json;
 using FortRise;
 using HarmonyLib;
@@ -162,7 +163,7 @@ namespace TFModFortRiseWinCounters
         }
 
         TowerStatsView view = TowerStatsView.Build(data);
-        pages = new TowerStatsPages(view, TowerStatsAvatars.ForPreview(view.Players));
+        pages = new TowerStatsPages(view, TowerStatsAvatars.ForPreview(view.Players.Select(p => p.Name)));
       }
 
       public override void Update()

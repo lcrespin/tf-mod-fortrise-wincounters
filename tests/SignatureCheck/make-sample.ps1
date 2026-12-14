@@ -32,7 +32,12 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
   }
   $combat = [ordered]@{}
   foreach ($n in $names) {
-    $combat[$n] = [ordered]@{ kill = 10 + $rand.Next(40); death = 10 + $rand.Next(40); self = $rand.Next(5); killFrom = @{}; killBy = @{} }
+    $combat[$n] = [ordered]@{ kill = 10 + $rand.Next(40); death = 10 + $rand.Next(40); self = $rand.Next(5); killFrom = @{}; killBy = [ordered]@{} }
+  }
+  # Qui a tue qui : un tirage a part, pour ne pas changer les autres chiffres.
+  $duels = New-Object System.Random ($names.Count)
+  foreach ($victim in $names) {
+    foreach ($killer in ($names | Where-Object { $_ -ne $victim })) { $combat[$victim].killBy[$killer] = 1 + $duels.Next(12) }
   }
   $best = $names | Sort-Object { - $combat[$_].kill } | Select-Object -First 1
   $kamikaze = $names | Sort-Object { - $combat[$_].self } | Select-Object -First 1
@@ -44,6 +49,19 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
     [ordered]@{ emoji = ""; title = "Clutch"; value = 2; unit = "matchs serrés"; holders = @(@($names[0]), @($names[$names.Count - 1])) },
     [ordered]@{ emoji = ""; title = "Comeback"; value = 2; unit = "victoires de plus en 2e mi-temps"; holders = @(, @($names[$names.Count - 1])) }
   )
+
+  # Les titres du soir (bloc titles) : de quoi voir 1, 2 et 3 titres, et un texte sur 2 lignes.
+  $pool = @(
+    @(@("TUEUR", "49 KILLS"), @("SERIE", "3 VICT."), @("SNIPER", "K/M 1.32")),
+    @(@("BOURREAU", "$($names[0]) x41"), @("KAMIKAZE", "6 FOIS")),
+    @(@("CLUTCH", "4 FOIS"), @("COMEBACK", "+2 VICT.")),
+    @(, @("CIBLE", "102 MORTS")), @(, @("PAILLASS", "26 FOIS")),
+    @(@("POULIDOR", "5 FOIS"), @("CREPE", "2 FOIS")), @(, @("GRILLADE", "3 FOIS")), @(, @("REGULIER", "RAS"))
+  )
+  $titles = [ordered]@{}
+  for ($i = 0; $i -lt $names.Count; $i++) {
+    $titles[$names[$i]] = @($pool[$i] | ForEach-Object { [ordered]@{ title = $_[0]; text = $_[1] } })
+  }
 
   # Le groupe : 2 saisons officielles, tous les temps (soirees d'avant la S1 comprises), historique.
   function New-Period([int]$evenings, [int]$perEvening) {
@@ -89,6 +107,7 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
       id = $id; mode = "HeadHunters"; mode_label = "Head Hunters"; players = $sorted; current_season = "2"
       seasons = @($s2, $s1); all_time = $allTime; history = $history; history_truncated = $false
     }
+    titles = $titles
   }
 }
 

@@ -35,7 +35,7 @@
 
                                                                                           },
                                                                              "killBy":  {
-
+                                                                                            "BRAVO":  10
                                                                                         }
                                                                          },
                                                                "BRAVO":  {
@@ -46,7 +46,7 @@
 
                                                                                           },
                                                                              "killBy":  {
-
+                                                                                            "ALPHA":  5
                                                                                         }
                                                                          }
                                                            },
@@ -290,7 +290,33 @@
                                               }
                                           ],
                               "history_truncated":  false
-                          }
+                          },
+                "titles":  {
+                               "ALPHA":  [
+                                             {
+                                                 "title":  "TUEUR",
+                                                 "text":  "49 KILLS"
+                                             },
+                                             {
+                                                 "title":  "SERIE",
+                                                 "text":  "3 VICT."
+                                             },
+                                             {
+                                                 "title":  "SNIPER",
+                                                 "text":  "K/M 1.32"
+                                             }
+                                         ],
+                               "BRAVO":  [
+                                             {
+                                                 "title":  "BOURREAU",
+                                                 "text":  "ALPHA x41"
+                                             },
+                                             {
+                                                 "title":  "KAMIKAZE",
+                                                 "text":  "6 FOIS"
+                                             }
+                                         ]
+                           }
             },
     "three":  {
                   "ok":  true,
@@ -334,7 +360,8 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "BRAVO":  4,
+                                                                                              "DELTA":  9
                                                                                           }
                                                                            },
                                                                  "BRAVO":  {
@@ -345,7 +372,8 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "ALPHA":  11,
+                                                                                              "DELTA":  3
                                                                                           }
                                                                            },
                                                                  "DELTA":  {
@@ -356,7 +384,8 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "ALPHA":  7,
+                                                                                              "BRAVO":  3
                                                                                           }
                                                                            }
                                                              },
@@ -666,7 +695,43 @@
                                                 }
                                             ],
                                 "history_truncated":  false
-                            }
+                            },
+                  "titles":  {
+                                 "ALPHA":  [
+                                               {
+                                                   "title":  "TUEUR",
+                                                   "text":  "49 KILLS"
+                                               },
+                                               {
+                                                   "title":  "SERIE",
+                                                   "text":  "3 VICT."
+                                               },
+                                               {
+                                                   "title":  "SNIPER",
+                                                   "text":  "K/M 1.32"
+                                               }
+                                           ],
+                                 "BRAVO":  [
+                                               {
+                                                   "title":  "BOURREAU",
+                                                   "text":  "ALPHA x41"
+                                               },
+                                               {
+                                                   "title":  "KAMIKAZE",
+                                                   "text":  "6 FOIS"
+                                               }
+                                           ],
+                                 "DELTA":  [
+                                               {
+                                                   "title":  "CLUTCH",
+                                                   "text":  "4 FOIS"
+                                               },
+                                               {
+                                                   "title":  "COMEBACK",
+                                                   "text":  "+2 VICT."
+                                               }
+                                           ]
+                             }
               },
     "four":  {
                  "ok":  true,
@@ -716,7 +781,9 @@
 
                                                                                            },
                                                                               "killBy":  {
-
+                                                                                             "BRAVO":  10,
+                                                                                             "DELTA":  12,
+                                                                                             "ECHO":  7
                                                                                          }
                                                                           },
                                                                 "BRAVO":  {
@@ -727,7 +794,9 @@
 
                                                                                            },
                                                                               "killBy":  {
-
+                                                                                             "ALPHA":  5,
+                                                                                             "DELTA":  1,
+                                                                                             "ECHO":  1
                                                                                          }
                                                                           },
                                                                 "DELTA":  {
@@ -738,7 +807,9 @@
 
                                                                                            },
                                                                               "killBy":  {
-
+                                                                                             "ALPHA":  9,
+                                                                                             "BRAVO":  6,
+                                                                                             "ECHO":  6
                                                                                          }
                                                                           },
                                                                 "ECHO":  {
@@ -749,7 +820,9 @@
 
                                                                                           },
                                                                              "killBy":  {
-
+                                                                                            "ALPHA":  9,
+                                                                                            "BRAVO":  3,
+                                                                                            "DELTA":  8
                                                                                         }
                                                                          }
                                                             },
@@ -1102,7 +1175,49 @@
                                                }
                                            ],
                                "history_truncated":  false
-                           }
+                           },
+                 "titles":  {
+                                "ALPHA":  [
+                                              {
+                                                  "title":  "TUEUR",
+                                                  "text":  "49 KILLS"
+                                              },
+                                              {
+                                                  "title":  "SERIE",
+                                                  "text":  "3 VICT."
+                                              },
+                                              {
+                                                  "title":  "SNIPER",
+                                                  "text":  "K/M 1.32"
+                                              }
+                                          ],
+                                "BRAVO":  [
+                                              {
+                                                  "title":  "BOURREAU",
+                                                  "text":  "ALPHA x41"
+                                              },
+                                              {
+                                                  "title":  "KAMIKAZE",
+                                                  "text":  "6 FOIS"
+                                              }
+                                          ],
+                                "DELTA":  [
+                                              {
+                                                  "title":  "CLUTCH",
+                                                  "text":  "4 FOIS"
+                                              },
+                                              {
+                                                  "title":  "COMEBACK",
+                                                  "text":  "+2 VICT."
+                                              }
+                                          ],
+                                "ECHO":  [
+                                             {
+                                                 "title":  "CIBLE",
+                                                 "text":  "102 MORTS"
+                                             }
+                                         ]
+                            }
              },
     "eight":  {
                   "ok":  true,
@@ -1176,7 +1291,13 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "BRAVO":  11,
+                                                                                              "DELTA":  2,
+                                                                                              "ECHO":  5,
+                                                                                              "KILO":  4,
+                                                                                              "LIMA":  10,
+                                                                                              "OSCAR":  7,
+                                                                                              "TANGO":  6
                                                                                           }
                                                                            },
                                                                  "BRAVO":  {
@@ -1187,7 +1308,13 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "ALPHA":  6,
+                                                                                              "DELTA":  12,
+                                                                                              "ECHO":  3,
+                                                                                              "KILO":  3,
+                                                                                              "LIMA":  9,
+                                                                                              "OSCAR":  2,
+                                                                                              "TANGO":  8
                                                                                           }
                                                                            },
                                                                  "DELTA":  {
@@ -1198,7 +1325,13 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "ALPHA":  7,
+                                                                                              "BRAVO":  1,
+                                                                                              "ECHO":  3,
+                                                                                              "KILO":  12,
+                                                                                              "LIMA":  11,
+                                                                                              "OSCAR":  5,
+                                                                                              "TANGO":  11
                                                                                           }
                                                                            },
                                                                  "ECHO":  {
@@ -1209,7 +1342,13 @@
 
                                                                                            },
                                                                               "killBy":  {
-
+                                                                                             "ALPHA":  10,
+                                                                                             "BRAVO":  5,
+                                                                                             "DELTA":  10,
+                                                                                             "KILO":  6,
+                                                                                             "LIMA":  9,
+                                                                                             "OSCAR":  10,
+                                                                                             "TANGO":  8
                                                                                          }
                                                                           },
                                                                  "KILO":  {
@@ -1220,7 +1359,13 @@
 
                                                                                            },
                                                                               "killBy":  {
-
+                                                                                             "ALPHA":  10,
+                                                                                             "BRAVO":  7,
+                                                                                             "DELTA":  2,
+                                                                                             "ECHO":  7,
+                                                                                             "LIMA":  7,
+                                                                                             "OSCAR":  3,
+                                                                                             "TANGO":  6
                                                                                          }
                                                                           },
                                                                  "LIMA":  {
@@ -1231,7 +1376,13 @@
 
                                                                                            },
                                                                               "killBy":  {
-
+                                                                                             "ALPHA":  2,
+                                                                                             "BRAVO":  8,
+                                                                                             "DELTA":  10,
+                                                                                             "ECHO":  9,
+                                                                                             "KILO":  6,
+                                                                                             "OSCAR":  8,
+                                                                                             "TANGO":  12
                                                                                          }
                                                                           },
                                                                  "OSCAR":  {
@@ -1242,7 +1393,13 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "ALPHA":  9,
+                                                                                              "BRAVO":  3,
+                                                                                              "DELTA":  2,
+                                                                                              "ECHO":  11,
+                                                                                              "KILO":  1,
+                                                                                              "LIMA":  7,
+                                                                                              "TANGO":  12
                                                                                           }
                                                                            },
                                                                  "TANGO":  {
@@ -1253,7 +1410,13 @@
 
                                                                                             },
                                                                                "killBy":  {
-
+                                                                                              "ALPHA":  4,
+                                                                                              "BRAVO":  5,
+                                                                                              "DELTA":  4,
+                                                                                              "ECHO":  6,
+                                                                                              "KILO":  2,
+                                                                                              "LIMA":  10,
+                                                                                              "OSCAR":  2
                                                                                           }
                                                                            }
                                                              },
@@ -1811,6 +1974,76 @@
                                                 }
                                             ],
                                 "history_truncated":  false
-                            }
+                            },
+                  "titles":  {
+                                 "ALPHA":  [
+                                               {
+                                                   "title":  "TUEUR",
+                                                   "text":  "49 KILLS"
+                                               },
+                                               {
+                                                   "title":  "SERIE",
+                                                   "text":  "3 VICT."
+                                               },
+                                               {
+                                                   "title":  "SNIPER",
+                                                   "text":  "K/M 1.32"
+                                               }
+                                           ],
+                                 "BRAVO":  [
+                                               {
+                                                   "title":  "BOURREAU",
+                                                   "text":  "ALPHA x41"
+                                               },
+                                               {
+                                                   "title":  "KAMIKAZE",
+                                                   "text":  "6 FOIS"
+                                               }
+                                           ],
+                                 "DELTA":  [
+                                               {
+                                                   "title":  "CLUTCH",
+                                                   "text":  "4 FOIS"
+                                               },
+                                               {
+                                                   "title":  "COMEBACK",
+                                                   "text":  "+2 VICT."
+                                               }
+                                           ],
+                                 "ECHO":  [
+                                              {
+                                                  "title":  "CIBLE",
+                                                  "text":  "102 MORTS"
+                                              }
+                                          ],
+                                 "KILO":  [
+                                              {
+                                                  "title":  "PAILLASS",
+                                                  "text":  "26 FOIS"
+                                              }
+                                          ],
+                                 "LIMA":  [
+                                              {
+                                                  "title":  "POULIDOR",
+                                                  "text":  "5 FOIS"
+                                              },
+                                              {
+                                                  "title":  "CREPE",
+                                                  "text":  "2 FOIS"
+                                              }
+                                          ],
+                                 "OSCAR":  [
+                                               {
+                                                   "title":  "GRILLADE",
+                                                   "text":  "3 FOIS"
+                                               }
+                                           ],
+                                 "TANGO":  [
+                                               {
+                                                   "title":  "REGULIER",
+                                                   "text":  "RAS"
+                                               }
+                                           ]
+                             }
               }
 }

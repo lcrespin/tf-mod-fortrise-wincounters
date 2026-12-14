@@ -6,121 +6,89 @@ using System.Linq;
 namespace TFModFortRiseWinCounters
 {
   /// <summary>
-  /// Les chiffres de l'ecran de fin, deja tries et mis en forme, page par page
-  /// (design v2) : CE SOIR, DETAIL DU SOIR, TITRES DU SOIR, une page par saison,
-  /// TOUS LES TEMPS, HISTORIQUE. Une page sans donnees est retiree.
+  /// Les chiffres de l'ecran de fin, deja tries et mis en forme (design v3) :
+  /// CE SOIR, DETAILS DU SOIR, CLASSEMENTS, HISTORIQUE. Une page sans donnees est retiree.
   ///
   /// Aucun dessin ici, et aucune dependance au jeu : tests/SignatureCheck verifie
-  /// ces calculs (%, K/M, tri, pages retirees). Les textes restent en casse
-  /// d'origine ; le dessin les passe en majuscules sans accents.
+  /// ces calculs. Les textes restent en casse d'origine ; le dessin les passe en
+  /// majuscules sans accents.
   /// </summary>
   public class TowerStatsView
   {
-    public enum PageKind { Tonight, Detail, Titles, Season, AllTime, History }
+    public enum PageKind { Tonight, Details, Rankings, History }
 
-    public struct Page
-    {
-      public PageKind Kind;
-      /// <summary>Pour une page Season : l'index dans <see cref="Seasons"/>.</summary>
-      public int Index;
-    }
+    public List<PageKind> Pages { get; } = new();
 
-    public List<Page> Pages { get; } = new();
-    public TonightView Tonight { get; private set; }
-    /// <summary>Les saisons officielles, la plus recente d'abord (jamais de saison 0).</summary>
-    public List<PeriodView> Seasons { get; } = new();
-    public PeriodView AllTime { get; private set; }
+    /// <summary>Les joueurs de la soiree, dans l'ordre de l'ecran de fin du jeu.</summary>
+    public List<PlayerView> Players { get; } = new();
+    public string Subtitle { get; private set; } = "";
+    /// <summary>Faux si towerstats n'a pas envoye les stats du groupe.</summary>
+    public bool HasSeason { get; private set; }
+    /// <summary>Les saisons officielles, la plus recente d'abord, puis tous les temps.</summary>
+    public List<PeriodView> Periods { get; } = new();
     public HistoryView History { get; private set; }
 
-    /// <summary>Les joueurs de la soiree, du meilleur au moins bon ce soir.</summary>
-    public List<string> Players { get; } = new();
-
-    public class Entry
-    {
-      public string Name;
-      public int Value;
-    }
-
-    /// <summary>Un classement complet : le podium prend les 3 premiers, la suite les autres.</summary>
-    public class Ranking
+    public class TitleView
     {
       public string Title;
-      public List<Entry> Entries = new();
+      public string Text;
     }
 
-    public class TonightRow
+    public class Rival
+    {
+      public string Name;
+      public int Count;
+    }
+
+    public class PlayerView
     {
       public string Name;
       public int Tonight;
+      public bool LeadsTonight;
+      public int Season;
+      public bool LeadsSeason;
+      public List<TitleView> Titles = new();
       public int Kills;
       public int Deaths;
+      public int SelfKills;
       public string KillDeath;
       public bool KillDeathGood;
-      public string SeasonWins;
-      public string SeasonPercent;
-      public string TotalWins;
-      public string TotalPercent;
-    }
-
-    public class AwardView
-    {
-      public string Title;
-      public string Short;
-      /// <summary>Les detenteurs : une egalite donne plusieurs groupes, le bourreau un groupe de 2 noms.</summary>
-      public List<List<string>> Holders = new();
-      public string Value;
-      /// <summary>La valeur seule, quand l'unite ne tient pas.</summary>
-      public string Number;
-    }
-
-    public class TonightView
-    {
-      public string Subtitle;
-      public Ranking Evening = new();
-      /// <summary>La saison en cours ; null sans bloc group.</summary>
-      public Ranking Season;
-      public List<TonightRow> Rows = new();
-      public List<AwardView> Awards = new();
-      public bool HasGroupColumns;
+      /// <summary>Celui qu'il a le plus tue, et celui qui l'a le plus tue ; null si personne.</summary>
+      public Rival Victim;
+      public Rival Killer;
     }
 
     public class PeriodRow
     {
+      public int Rank;
       public string Name;
       public int Wins;
       public string Percent;
-      public int EveningsWon;
-      public string KillDeath;
-      public bool KillDeathGood;
-      public int SelfKills;
     }
 
     public class PeriodView
     {
       public string Label;
-      public string Dates;
-      public string Summary;
-      public string Note;
-      public Ranking Ranking = new();
+      public string Subtitle;
+      /// <summary>Du premier au dernier ; a egalite, meme rang.</summary>
       public List<PeriodRow> Rows = new();
     }
 
     public class HistoryRow
     {
       public string Date;
+      /// <summary>Dans l'ordre de <see cref="Players"/>.</summary>
       public List<int> Wins = new();
-      public HashSet<string> Winners = new();
+      public List<bool> Winners = new();
     }
 
     public class HistoryView
     {
-      /// <summary>L'ordre des colonnes : celui des joueurs de la soiree.</summary>
-      public List<string> Columns = new();
       public List<HistoryRow> Rows = new();
       public bool Truncated;
     }
 
-    /// <summary>Noms courts des titres du site, pour la page 1.</summary>
+    /// <summary>Noms courts des titres du site, quand towerstats n'envoie pas le bloc titles.</summary>
     private static readonly Dictionary<string, string> ShortTitles = new(StringComparer.OrdinalIgnoreCase)
     {
       ["Meilleur tueur"] = "TUEUR",
@@ -132,51 +100,94 @@ namespace TFModFortRiseWinCounters
       ["Comeback"] = "COMEBACK",
     };
 
-    public static TowerStatsView Build(TowerStatsEndScreenData data)
+    /// <summary>Les titres de 8 lettres, en 7 au plus, pour les colonnes etroites (8 joueurs).</summary>
+    public static readonly Dictionary<string, string> NarrowTitles = new()
+    {
+      ["BOURREAU"] = "BOUCHER",
+      ["KAMIKAZE"] = "SUICIDE",
+      ["COMEBACK"] = "RETOUR",
+      ["POULIDOR"] = "SECOND",
+      ["PAILLASS"] = "TAPIS",
+      ["GRILLADE"] = "GRILLE",
+      ["REGULIER"] = "NORMAL",
+    };
+
+    /// <param name="order">Les joueurs dans l'ordre de l'ecran du jeu ; un absent passe apres, par nom.</param>
+    public static TowerStatsView Build(TowerStatsEndScreenData data, IEnumerable<string> order = null)
     {
       var view = new TowerStatsView();
-      if (data?.Evening == null)
+      TowerStatsEvening evening = data?.Evening;
+      if (evening == null)
         return view;
 
-      TowerStatsEvening evening = data.Evening;
-      TowerStatsGroup group = data.Group;
+      List<string> places = (order ?? Enumerable.Empty<string>()).ToList();
+      int Place(string name)
+      {
+        int i = places.FindIndex(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase));
+        return i < 0 ? int.MaxValue : i;
+      }
 
-      foreach (TowerStatsEveningPlayer p in (evening.Players ?? new()).Where(p => p?.Name != null)
+      List<TowerStatsEveningPlayer> players = (evening.Players ?? new()).Where(p => p?.Name != null)
           .GroupBy(p => p.Name).Select(g => g.First())
-          .OrderByDescending(p => p.Today).ThenBy(p => p.Name, StringComparer.Ordinal))
-        view.Players.Add(p.Name);
+          .OrderBy(p => Place(p.Name)).ThenBy(p => p.Name, StringComparer.Ordinal).ToList();
+      if (players.Count == 0)
+        return view;
 
-      view.Tonight = BuildTonight(data, view.Players);
-      view.Pages.Add(new Page { Kind = PageKind.Tonight });
-      view.Pages.Add(new Page { Kind = PageKind.Detail });
-      if (view.Tonight.Awards.Count > 0)
-        view.Pages.Add(new Page { Kind = PageKind.Titles });
+      TowerStatsGroup group = data.Group;
+      TowerStatsGroupSeason current = CurrentSeason(group);
+      view.HasSeason = current != null;
+      view.Subtitle = EveningSubtitle(evening, group);
+
+      Dictionary<string, TowerStatsCombat> combat = evening.Details?.Combat ?? new();
+      foreach (TowerStatsEveningPlayer p in players)
+      {
+        combat.TryGetValue(p.Name, out TowerStatsCombat c);
+        var row = new PlayerView
+        {
+          Name = p.Name,
+          Tonight = p.Today,
+          Season = Wins(current, p.Name),
+          Kills = c?.Kill ?? 0,
+          Deaths = c?.Death ?? 0,
+          SelfKills = c?.Self ?? 0,
+          Titles = Titles(data, p.Name),
+          Victim = Best(combat.Where(v => v.Key != p.Name && v.Value?.KillBy != null)
+              .Select(v => new Rival { Name = v.Key, Count = v.Value.KillBy.TryGetValue(p.Name, out int n) ? n : 0 })),
+          Killer = Best((c?.KillBy ?? new()).Where(k => k.Key != p.Name)
+              .Select(k => new Rival { Name = k.Key, Count = k.Value })),
+        };
+        (row.KillDeath, row.KillDeathGood) = KillDeath(row.Kills, row.Deaths, c != null);
+        view.Players.Add(row);
+      }
+
+      int bestTonight = view.Players.Max(p => p.Tonight);
+      int bestSeason = view.Players.Max(p => p.Season);
+      foreach (PlayerView p in view.Players)
+      {
+        p.LeadsTonight = bestTonight > 0 && p.Tonight == bestTonight;
+        p.LeadsSeason = bestSeason > 0 && p.Season == bestSeason;
+      }
+
+      view.Pages.Add(PageKind.Tonight);
+      if (combat.Count > 0)
+        view.Pages.Add(PageKind.Details);
 
       if (group?.Seasons != null)
       {
         // Les soirees d'avant la Saison 1 ne forment pas une saison : elles ne vont que
         // dans TOUS LES TEMPS et l'HISTORIQUE.
         foreach (TowerStatsGroupSeason season in group.Seasons.Where(s => s != null && !IsPreSeason(s)))
-        {
-          view.Pages.Add(new Page { Kind = PageKind.Season, Index = view.Seasons.Count });
-          view.Seasons.Add(BuildPeriod(season, season.Label ?? ("Saison " + season.Id),
-              ShortDate(null, season.Start, true) + " - " + (string.IsNullOrEmpty(season.End) ? "EN COURS" : ShortDate(null, season.End, true)),
-              view.Players));
-        }
+          view.Periods.Add(BuildPeriod(season, season.Label ?? ("Saison " + season.Id), view.Players));
       }
-
       if (group?.AllTime != null && group.AllTime.Matches > 0)
-      {
-        TowerStatsGroupPeriod all = group.AllTime;
-        view.AllTime = BuildPeriod(all, "TOUS LES TEMPS",
-            "DEPUIS LE " + ShortDate(null, all.FirstEvening, true), view.Players);
-        view.Pages.Add(new Page { Kind = PageKind.AllTime });
-      }
+        view.Periods.Add(BuildPeriod(group.AllTime, "TOUS LES TEMPS", view.Players));
+      if (view.Periods.Count > 0)
+        view.Pages.Add(PageKind.Rankings);
 
       if (group?.History != null && group.History.Count > 0)
       {
         view.History = BuildHistory(group, view.Players);
-        view.Pages.Add(new Page { Kind = PageKind.History });
+        view.Pages.Add(PageKind.History);
       }
 
       return view;
@@ -189,125 +200,90 @@ namespace TFModFortRiseWinCounters
       return id == "" || id == "0" || (season.Label ?? "").Trim().EndsWith(" 0", StringComparison.Ordinal);
     }
 
-    private static TonightView BuildTonight(TowerStatsEndScreenData data, List<string> players)
+    private static string EveningSubtitle(TowerStatsEvening evening, TowerStatsGroup group)
     {
-      TowerStatsEvening evening = data.Evening;
-      TowerStatsGroup group = data.Group;
-      var tonight = new TonightView();
-
       int matches = evening.Details?.MatchCount ?? 0;
       var parts = new List<string> { ShortDate(evening.FormattedDate, evening.Date) };
       if (matches > 0)
-        parts.Add(matches + (matches > 1 ? " MATCHS" : " MATCH"));
+        parts.Add(MatchCount(matches));
       parts.Add(evening.GameModeLabel ?? group?.ModeLabel ?? evening.GameMode);
-      tonight.Subtitle = string.Join(" - ", parts.Where(h => !string.IsNullOrWhiteSpace(h)));
-
-      Dictionary<string, int> todays = (evening.Players ?? new())
-          .Where(p => p?.Name != null)
-          .GroupBy(p => p.Name)
-          .ToDictionary(g => g.Key, g => g.First().Today);
-
-      tonight.Evening = MakeRanking("VICTOIRES DU SOIR", players, n => todays.TryGetValue(n, out int v) ? v : 0);
-
-      TowerStatsGroupSeason current = CurrentSeason(group);
-      TowerStatsGroupPeriod allTime = group?.AllTime;
-      tonight.HasGroupColumns = current != null || allTime != null;
-
-      if (current != null)
-        tonight.Season = MakeRanking(data.Season?.Label ?? current.Label ?? "SAISON", players, n => Wins(current, n));
-
-      Dictionary<string, TowerStatsCombat> combat = evening.Details?.Combat ?? new();
-
-      foreach (string name in players)
-      {
-        combat.TryGetValue(name, out TowerStatsCombat c);
-        var row = new TonightRow
-        {
-          Name = name,
-          Tonight = todays.TryGetValue(name, out int t) ? t : 0,
-          Kills = c?.Kill ?? 0,
-          Deaths = c?.Death ?? 0,
-        };
-        (row.KillDeath, row.KillDeathGood) = KillDeath(c?.Kill ?? 0, c?.Death ?? 0, c != null);
-        row.SeasonWins = current != null ? Wins(current, name).ToString(CultureInfo.InvariantCulture) : "";
-        row.SeasonPercent = current != null ? Percent(Wins(current, name), current.Matches) : "";
-        row.TotalWins = allTime != null ? Wins(allTime, name).ToString(CultureInfo.InvariantCulture) : "";
-        row.TotalPercent = allTime != null ? Percent(Wins(allTime, name), allTime.Matches) : "";
-        tonight.Rows.Add(row);
-      }
-
-      foreach (TowerStatsAward award in (evening.Details?.Awards ?? new()).Where(a => a != null))
-      {
-        List<List<string>> holders = (award.Holders ?? new())
-            .Where(h => h != null && h.Count > 0 && h.All(n => n != null))
-            .ToList();
-        if (holders.Count == 0)
-          continue;
-        tonight.Awards.Add(new AwardView
-        {
-          Title = award.Title ?? "",
-          Short = ShortTitle(award.Title),
-          Holders = holders,
-          Number = FormatNumber(award.Value),
-          Value = (FormatNumber(award.Value) + " " + (award.Unit ?? "")).Trim(),
-        });
-      }
-
-      return tonight;
+      return string.Join(" - ", parts.Where(h => !string.IsNullOrWhiteSpace(h)));
     }
 
-    private static PeriodView BuildPeriod(TowerStatsGroupPeriod period, string label, string dates, List<string> players)
+    private static string MatchCount(int matches) => matches + (matches > 1 ? " MATCHS" : " MATCH");
+
+    /// <summary>
+    /// Le bloc titles de towerstats (au moins un titre par joueur). Un serveur plus ancien
+    /// ne l'envoie pas : on garde alors les titres du site, pour ceux qui en ont.
+    /// </summary>
+    private static List<TitleView> Titles(TowerStatsEndScreenData data, string name)
+    {
+      if (data.Titles != null)
+      {
+        return data.Titles.TryGetValue(name, out List<TowerStatsTitle> own) && own != null
+            ? own.Where(t => !string.IsNullOrWhiteSpace(t?.Title))
+                .Select(t => new TitleView { Title = t.Title, Text = t.Text ?? "" }).ToList()
+            : new List<TitleView>();
+      }
+
+      var titles = new List<TitleView>();
+      foreach (TowerStatsAward award in (data.Evening.Details?.Awards ?? new()).Where(a => a != null))
+      {
+        List<string> holder = (award.Holders ?? new()).FirstOrDefault(h => h != null && h.Count > 0 && h[0] == name);
+        if (holder != null)
+          titles.Add(new TitleView
+          {
+            Title = ShortTitle(award.Title),
+            Text = (holder.Count > 1 ? holder[1] + " " : "") + "x" + FormatNumber(award.Value),
+          });
+      }
+      return titles.Take(3).ToList();
+    }
+
+    private static Rival Best(IEnumerable<Rival> rivals)
+    {
+      return rivals.Where(r => r.Count > 0).OrderByDescending(r => r.Count)
+          .ThenBy(r => r.Name, StringComparer.Ordinal).FirstOrDefault();
+    }
+
+    private static PeriodView BuildPeriod(TowerStatsGroupPeriod period, string label, List<PlayerView> players)
     {
       var view = new PeriodView
       {
         Label = label,
-        Dates = dates,
-        Summary = $"{period.Evenings} {(period.Evenings > 1 ? "SOIREES" : "SOIREE")} - {period.Matches} {(period.Matches > 1 ? "MATCHS" : "MATCH")}",
+        Subtitle = $"{period.Evenings} {(period.Evenings > 1 ? "SOIREES" : "SOIREE")} - {MatchCount(period.Matches)}",
       };
-
-      if (period.DetailedMatches.HasValue && period.DetailedMatches.Value < period.Matches)
-        view.Note = $"K/M ET AUTO SUR {period.DetailedMatches.Value} MATCHS";
-
-      view.Ranking = MakeRanking(label, players, n => Wins(period, n));
-
-      foreach (TowerStatsView.Entry e in view.Ranking.Entries)
+      foreach (string name in players.Select(p => p.Name)
+          .OrderByDescending(n => Wins(period, n)).ThenBy(n => n, StringComparer.Ordinal))
       {
-        TowerStatsGroupPlayer p = Player(period, e.Name);
-        var row = new PeriodRow
+        int wins = Wins(period, name);
+        PeriodRow above = view.Rows.LastOrDefault();
+        view.Rows.Add(new PeriodRow
         {
-          Name = e.Name,
-          Wins = p?.Wins ?? 0,
-          Percent = Percent(p?.Wins ?? 0, period.Matches),
-          EveningsWon = p?.EveningsWon ?? 0,
-          SelfKills = p?.SelfKills ?? 0,
-        };
-        (row.KillDeath, row.KillDeathGood) = KillDeath(p?.Kills ?? 0, p?.Deaths ?? 0, p != null);
-        view.Rows.Add(row);
+          Rank = above != null && above.Wins == wins ? above.Rank : view.Rows.Count + 1,
+          Name = name,
+          Wins = wins,
+          Percent = Percent(wins, period.Matches),
+        });
       }
-
       return view;
     }
 
-    private static HistoryView BuildHistory(TowerStatsGroup group, List<string> players)
+    private static HistoryView BuildHistory(TowerStatsGroup group, List<PlayerView> players)
     {
-      var view = new HistoryView { Truncated = group.HistoryTruncated, Columns = players.ToList() };
-
+      var view = new HistoryView { Truncated = group.HistoryTruncated };
       foreach (TowerStatsHistoryEvening evening in group.History.Where(e => e != null))
       {
-        var row = new HistoryRow
+        var row = new HistoryRow { Date = ShortDate(null, evening.Date, withYear: true) };
+        foreach (PlayerView p in players)
         {
-          Date = ShortDate(null, evening.Date, withYear: true),
-          Winners = new HashSet<string>(evening.Winners ?? new List<string>()),
-        };
-        foreach (string name in view.Columns)
-          row.Wins.Add(evening.Wins != null && evening.Wins.TryGetValue(name, out int w) ? w : 0);
+          row.Wins.Add(evening.Wins != null && evening.Wins.TryGetValue(p.Name, out int w) ? w : 0);
+          row.Winners.Add(evening.Winners != null && evening.Winners.Contains(p.Name));
+        }
         view.Rows.Add(row);
       }
-
       return view;
     }
-
-    // ------------------------------------------------------------------
 
     private static TowerStatsGroupSeason CurrentSeason(TowerStatsGroup group)
     {
@@ -317,25 +293,9 @@ namespace TFModFortRiseWinCounters
       return real.FirstOrDefault(s => s.Id == group.CurrentSeason) ?? real.FirstOrDefault();
     }
 
-    private static TowerStatsGroupPlayer Player(TowerStatsGroupPeriod period, string name)
-    {
-      return period?.Players != null && period.Players.TryGetValue(name, out TowerStatsGroupPlayer p) ? p : null;
-    }
-
     private static int Wins(TowerStatsGroupPeriod period, string name)
     {
-      return Player(period, name)?.Wins ?? 0;
-    }
-
-    /// <summary>Valeur decroissante, puis nom : le tri du site.</summary>
-    private static Ranking MakeRanking(string title, List<string> players, Func<string, int> value)
-    {
-      return new Ranking
-      {
-        Title = title,
-        Entries = players.OrderByDescending(value).ThenBy(n => n, StringComparer.Ordinal)
-            .Select(n => new Entry { Name = n, Value = value(n) }).ToList(),
-      };
+      return period?.Players != null && period.Players.TryGetValue(name, out TowerStatsGroupPlayer p) ? p?.Wins ?? 0 : 0;
     }
 
     /// <summary>Victoires / matchs de la periode, en pourcentage entier ; "-" sans match.</summary>
@@ -346,13 +306,13 @@ namespace TFModFortRiseWinCounters
       return Math.Round(100.0 * wins / matches, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) + "%";
     }
 
-    /// <summary>Kills / morts avec une decimale ; "-" sans stats ou sans mort.</summary>
+    /// <summary>Kills / morts avec deux decimales ; "-" sans stats ou sans mort.</summary>
     public static (string Text, bool Good) KillDeath(int kills, int deaths, bool known)
     {
       if (!known || deaths <= 0)
         return ("-", kills > 0);
       double ratio = (double)kills / deaths;
-      return (ratio.ToString("0.0", CultureInfo.InvariantCulture), ratio >= 1.0);
+      return (ratio.ToString("0.00", CultureInfo.InvariantCulture), ratio >= 1.0);
     }
 
     public static string ShortTitle(string title)

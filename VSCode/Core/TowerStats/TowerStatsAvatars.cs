@@ -31,6 +31,9 @@ namespace TFModFortRiseWinCounters
       public Color Color = Color.Gray;
     }
 
+    /// <summary>Les joueurs, dans l'ordre ou ils ont ete ajoutes.</summary>
+    public List<string> Names { get; } = new();
+
     private readonly Dictionary<string, Avatar> byName = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Depuis les cadres de l'ecran de fin (a appeler quand tous les postfix sont passes).</summary>
@@ -54,6 +57,7 @@ namespace TFModFortRiseWinCounters
 
           avatar.Face = FaceOf(avatar.Full);
           avatars.byName[name] = avatar;
+          avatars.Names.Add(name);
         }
         catch (Exception ex)
         {
@@ -77,6 +81,7 @@ namespace TFModFortRiseWinCounters
         catch (Exception) { }
         avatar.Face = FaceOf(avatar.Full);
         avatars.byName[name] = avatar;
+        avatars.Names.Add(name);
         index++;
       }
       return avatars;

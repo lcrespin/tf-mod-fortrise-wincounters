@@ -18,6 +18,8 @@ namespace TFModFortRiseWinCounters
     public TowerStatsGroup Group { get; set; }
     public TowerStatsSeason Season { get; set; }
     public int MatchNumber { get; set; }
+    /// <summary>Les titres du soir par joueur ; null si le serveur ne les envoie pas encore.</summary>
+    public Dictionary<string, List<TowerStatsTitle>> Titles { get; set; }
 
     private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
     {
@@ -41,6 +43,9 @@ namespace TFModFortRiseWinCounters
 
         if (response.Group.HasValue && response.Group.Value.ValueKind == JsonValueKind.Object)
           data.Group = response.Group.Value.Deserialize<TowerStatsGroup>(Options);
+
+        if (response.Titles.HasValue && response.Titles.Value.ValueKind == JsonValueKind.Object)
+          data.Titles = response.Titles.Value.Deserialize<Dictionary<string, List<TowerStatsTitle>>>(Options);
 
         return data.Evening == null ? null : data;
       }
@@ -88,6 +93,15 @@ namespace TFModFortRiseWinCounters
     [JsonPropertyName("kill")] public int Kill { get; set; }
     [JsonPropertyName("death")] public int Death { get; set; }
     [JsonPropertyName("self")] public int Self { get; set; }
+    /// <summary>Morts de ce joueur, par tueur.</summary>
+    [JsonPropertyName("killBy")] public Dictionary<string, int> KillBy { get; set; } = new();
+  }
+
+  /// <summary>Un titre pret a afficher : "BOURREAU" et "ERIC x41".</summary>
+  public class TowerStatsTitle
+  {
+    [JsonPropertyName("title")] public string Title { get; set; }
+    [JsonPropertyName("text")] public string Text { get; set; }
   }
 
   /// <summary>

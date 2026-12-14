@@ -11,8 +11,8 @@ namespace TFModFortRiseWinCounters
   /// <summary>
   /// Petites briques de dessin de l'ecran de fin : texte, coupe, rectangles.
   ///
-  /// Tout le texte est a l'echelle 1 : la police du jeu est un bitmap, et reduite elle
-  /// perd des lignes de pixels. Un texte trop long est donc COUPE, jamais reduit.
+  /// Le texte est a l'echelle 1, les gros nombres a 2 ou 3 : la police du jeu est un
+  /// bitmap, et reduite elle perd des lignes de pixels. Un texte trop long est donc COUPE, jamais reduit.
   /// </summary>
   public static class TowerStatsDrawing
   {
@@ -115,19 +115,25 @@ namespace TFModFortRiseWinCounters
       Pixel(text, new Vector2(x, y), color, new Vector2(1f, 0.5f));
     }
 
+    /// <summary>Un nombre en gros, centre. Echelle entiere seulement, pour garder des pixels nets.</summary>
+    public static void Big(string text, float x, float y, Color color, float scale)
+    {
+      Pixel(text, new Vector2(x, y), color, new Vector2(0.5f, 0.5f), scale);
+    }
+
     /// <summary>
     /// Centrer un texte de largeur impaire le place sur un demi-pixel, et la police
     /// pixel perd alors une colonne. Le coin haut-gauche est donc arrondi.
     /// </summary>
-    private static void Pixel(string text, Vector2 at, Color color, Vector2 justify)
+    private static void Pixel(string text, Vector2 at, Color color, Vector2 justify, float scale = 1f)
     {
       if (string.IsNullOrEmpty(text))
         return;
-      Vector2 size = new Vector2(Width(text), LineHeight());
+      Vector2 size = new Vector2(Width(text), LineHeight()) * scale;
       var topLeft = new Vector2(
           (float)Math.Round(at.X - size.X * justify.X),
           (float)Math.Round(at.Y - size.Y * justify.Y));
-      Draw.OutlineTextJustify(TFGame.Font, text, topLeft, color, Color.Black, Vector2.Zero, 1f);
+      Draw.OutlineTextJustify(TFGame.Font, text, topLeft, color, Color.Black, Vector2.Zero, scale);
     }
 
     private static float lineHeight;

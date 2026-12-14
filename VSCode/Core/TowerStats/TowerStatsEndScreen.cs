@@ -10,7 +10,7 @@ namespace TFModFortRiseWinCounters
 {
   /// <summary>
   /// L'ecran de fin TowerStats : remplace les cadres des joueurs de l'ecran de fin de
-  /// match du jeu par les 3 pages, des que towerstats a repondu pour CE match.
+  /// match du jeu par les 4 pages, des que towerstats a repondu pour CE match.
   ///
   /// Garde-fous :
   /// - l'ecran du jeu s'affiche d'abord, tel quel ; la bascule n'a lieu que si la
@@ -167,13 +167,15 @@ namespace TFModFortRiseWinCounters
           if (data == null)
             return;
           var frames = dyn.Get<List<VersusPlayerMatchResults>>("playerResults") ?? new List<VersusPlayerMatchResults>();
-          TowerStatsView view = TowerStatsView.Build(data);
+          // Les cadres du jeu sont deja dans l'ordre des joueurs : les colonnes le gardent.
+          TowerStatsAvatars avatars = TowerStatsAvatars.FromResults(frames.Where(fr => fr != null));
+          TowerStatsView view = TowerStatsView.Build(data, avatars.Names);
           if (view.Pages.Count == 0)
           {
             broken = true;
             return;
           }
-          pages = new TowerStatsPages(view, TowerStatsAvatars.FromResults(frames));
+          pages = new TowerStatsPages(view, avatars);
           area = AreaAroundFrames(frames);
           LogPlacement(Scene, "fin de match", area, ", cadres x=" + string.Join("/", frames.Where(fr => fr != null).Select(fr => fr.Position.X.ToString("0"))));
           Measure();

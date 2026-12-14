@@ -41,6 +41,10 @@ namespace TFModFortRiseWinCounters
     [JsonPropertyName("group")]
     public JsonElement? Group { get; set; }
 
+    /// <summary>Titres du soir par joueur (absent des serveurs plus anciens).</summary>
+    [JsonPropertyName("titles")]
+    public JsonElement? Titles { get; set; }
+
     /// <summary>Vrai si la reponse porte une soiree a afficher.</summary>
     [JsonIgnore]
     public bool HasEvening => Evening.HasValue && Evening.Value.ValueKind == JsonValueKind.Object;
