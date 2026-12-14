@@ -159,6 +159,9 @@ internal static class Program
           view.Players.All(p => p.Titles.Count is >= 1 and <= 3 && p.Titles.All(t => t.Title.Length <= 8)).ToString());
       ok &= Expect($"{variant} : classements tries", "True",
           view.Periods.All(p => p.Rows.Zip(p.Rows.Skip(1), (a, b) => a.Wins >= b.Wins && a.Rank <= b.Rank).All(x => x)).ToString());
+      ok &= Expect($"{variant} : total = classement tous les temps", "True",
+          view.Players.All(p => p.Total == view.Periods.Last().Rows.First(r => r.Name == p.Name).Wins
+              && p.LeadsTotal == (view.Periods.Last().Rows.First(r => r.Name == p.Name).Rank == 1)).ToString());
       ok &= Expect($"{variant} : un meneur du soir au moins", "True", view.Players.Any(p => p.LeadsTonight).ToString());
       ok &= Expect($"{variant} : une cible et un tueur pour chacun", "True",
           view.Players.All(p => p.Victim != null && p.Killer != null && p.Victim.Name != p.Name && p.Killer.Name != p.Name).ToString());
@@ -196,7 +199,7 @@ internal static class Program
     real.Group = null;
     TowerStatsView bareView = TowerStatsView.Build(TowerStatsEndScreenData.From(real));
     ok &= Expect("sans group : pages", "Tonight Details", string.Join(" ", bareView.Pages));
-    ok &= Expect("sans group : pas de saison", "False", bareView.HasSeason.ToString());
+    ok &= Expect("sans group : ni saison ni total", "False", (bareView.HasSeason || bareView.HasTotal).ToString());
     ok &= Expect("sans soiree : aucune page", "0", TowerStatsView.Build(null).Pages.Count.ToString());
     return ok;
   }

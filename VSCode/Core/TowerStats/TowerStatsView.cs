@@ -24,6 +24,7 @@ namespace TFModFortRiseWinCounters
     public string Subtitle { get; private set; } = "";
     /// <summary>Faux si towerstats n'a pas envoye les stats du groupe.</summary>
     public bool HasSeason { get; private set; }
+    public bool HasTotal { get; private set; }
     /// <summary>Les saisons officielles, la plus recente d'abord, puis tous les temps.</summary>
     public List<PeriodView> Periods { get; } = new();
     public HistoryView History { get; private set; }
@@ -47,6 +48,9 @@ namespace TFModFortRiseWinCounters
       public bool LeadsTonight;
       public int Season;
       public bool LeadsSeason;
+      /// <summary>Victoires du groupe depuis toujours.</summary>
+      public int Total;
+      public bool LeadsTotal;
       public List<TitleView> Titles = new();
       public int Kills;
       public int Deaths;
@@ -136,6 +140,7 @@ namespace TFModFortRiseWinCounters
       TowerStatsGroup group = data.Group;
       TowerStatsGroupSeason current = CurrentSeason(group);
       view.HasSeason = current != null;
+      view.HasTotal = group?.AllTime != null;
       view.Subtitle = EveningSubtitle(evening, group);
 
       Dictionary<string, TowerStatsCombat> combat = evening.Details?.Combat ?? new();
@@ -147,6 +152,7 @@ namespace TFModFortRiseWinCounters
           Name = p.Name,
           Tonight = p.Today,
           Season = Wins(current, p.Name),
+          Total = Wins(group?.AllTime, p.Name),
           Kills = c?.Kill ?? 0,
           Deaths = c?.Death ?? 0,
           SelfKills = c?.Self ?? 0,
@@ -162,10 +168,12 @@ namespace TFModFortRiseWinCounters
 
       int bestTonight = view.Players.Max(p => p.Tonight);
       int bestSeason = view.Players.Max(p => p.Season);
+      int bestTotal = view.Players.Max(p => p.Total);
       foreach (PlayerView p in view.Players)
       {
         p.LeadsTonight = bestTonight > 0 && p.Tonight == bestTonight;
         p.LeadsSeason = bestSeason > 0 && p.Season == bestSeason;
+        p.LeadsTotal = bestTotal > 0 && p.Total == bestTotal;
       }
 
       view.Pages.Add(PageKind.Tonight);

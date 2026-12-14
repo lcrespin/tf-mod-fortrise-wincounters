@@ -28,6 +28,9 @@ namespace TFModFortRiseWinCounters
     /// <summary>La colonne des libelles des pages en tableau.</summary>
     private const float LabelWidth = 56f;
 
+    /// <summary>Largeur de colonne a partir de laquelle SAISON et TOTAL tiennent cote a cote.</summary>
+    private const float SideBySide = 72f;
+
     private static readonly Color Panel = new Color(16, 12, 30) * 0.94f;
     private static readonly Color Frame = new Color(120, 100, 160);
     private static readonly Color Dim = new Color(166, 157, 189);
@@ -175,12 +178,18 @@ namespace TFModFortRiseWinCounters
         Big(p.Tonight.ToString(), cx, y, p.LeadsTonight ? Gold : Color.White, 3f);
         y += 15f;
 
-        if (view.HasSeason)
+        // Saison et total cote a cote si la colonne est assez large, sinon l'un sous l'autre.
+        if (view.HasSeason && view.HasTotal && slot >= SideBySide)
         {
-          Center("SAISON", cx, y, Dim);
-          y += 11f;
-          Big(p.Season.ToString(), cx, y, p.LeadsSeason ? Gold : Color.White, 2f);
-          y += 10f;
+          Cumul("SAISON", p.Season, p.LeadsSeason, cx - slot / 4f + 1f, y);
+          y = Cumul("TOTAL", p.Total, p.LeadsTotal, cx + slot / 4f - 1f, y);
+        }
+        else
+        {
+          if (view.HasSeason)
+            y = Cumul("SAISON", p.Season, p.LeadsSeason, cx, y);
+          if (view.HasTotal)
+            y = Cumul("TOTAL", p.Total, p.LeadsTotal, cx, y);
         }
 
         if (p.Titles.Count > 0)
@@ -202,6 +211,14 @@ namespace TFModFortRiseWinCounters
           y += Line + 3f;
         }
       }
+    }
+
+    /// <summary>Un libelle et son nombre en gros dessous. Rend le bas.</summary>
+    private static float Cumul(string label, int value, bool leads, float x, float y)
+    {
+      Center(label, x, y, Dim);
+      Big(value.ToString(), x, y + 11f, leads ? Gold : Color.White, 2f);
+      return y + 21f;
     }
 
     /// <summary>A 8 joueurs, une colonne tient 7 lettres : les titres de 8 ont un nom plus court.</summary>

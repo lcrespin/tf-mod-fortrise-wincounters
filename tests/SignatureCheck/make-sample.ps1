@@ -78,7 +78,7 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
   $s2.Insert(4, "first_evening", "2026-08-26"); $s2.Insert(5, "last_evening", "2026-12-09")
   $s1 = New-Period 9 12; $s1.Insert(0, "end", "2026-08-14"); $s1.Insert(0, "start", "2025-06-01"); $s1.Insert(0, "label", "Saison 1"); $s1.Insert(0, "id", "1")
   $s1.Insert(4, "first_evening", "2025-06-12"); $s1.Insert(5, "last_evening", "2026-07-30"); $s1.detailed_matches = [int]($s1.matches / 2)
-  $allTime = New-Period 18 13; $allTime.Insert(0, "first_evening", "2024-10-03"); $allTime.Insert(1, "last_evening", "2026-12-09")
+  $allTime = New-Period 60 (13 * [math]::Max(1, $names.Count / 3)); $allTime.Insert(0, "first_evening", "2024-10-03"); $allTime.Insert(1, "last_evening", "2026-12-09")
 
   $history = @()
   $day = [datetime]"2026-12-09"

@@ -201,40 +201,51 @@
                               "all_time":  {
                                                "first_evening":  "2024-10-03",
                                                "last_evening":  "2026-12-09",
-                                               "evenings":  18,
-                                               "matches":  234,
-                                               "detailed_matches":  234,
+                                               "evenings":  60,
+                                               "matches":  780,
+                                               "detailed_matches":  780,
                                                "players":  {
                                                                "ALPHA":  {
-                                                                             "wins":  109,
-                                                                             "evenings_won":  10,
-                                                                             "kills":  866,
-                                                                             "deaths":  921,
-                                                                             "self_kills":  41
+                                                                             "wins":  391,
+                                                                             "evenings_won":  26,
+                                                                             "kills":  3269,
+                                                                             "deaths":  2829,
+                                                                             "self_kills":  126
                                                                          },
                                                                "BRAVO":  {
-                                                                             "wins":  125,
-                                                                             "evenings_won":  8,
-                                                                             "kills":  774,
-                                                                             "deaths":  996,
-                                                                             "self_kills":  46
+                                                                             "wins":  389,
+                                                                             "evenings_won":  34,
+                                                                             "kills":  3146,
+                                                                             "deaths":  2908,
+                                                                             "self_kills":  112
                                                                          }
                                                            }
                                            },
                               "history":  [
                                               {
                                                   "date":  "2026-12-09",
-                                                  "matches":  6,
+                                                  "matches":  9,
                                                   "wins":  {
-                                                               "ALPHA":  2,
+                                                               "ALPHA":  5,
                                                                "BRAVO":  4
                                                            },
                                                   "winners":  [
-                                                                  "BRAVO"
+                                                                  "ALPHA"
                                                               ]
                                               },
                                               {
-                                                  "date":  "2026-11-23",
+                                                  "date":  "2026-11-24",
+                                                  "matches":  8,
+                                                  "wins":  {
+                                                               "ALPHA":  5,
+                                                               "BRAVO":  3
+                                                           },
+                                                  "winners":  [
+                                                                  "ALPHA"
+                                                              ]
+                                              },
+                                              {
+                                                  "date":  "2026-11-10",
                                                   "matches":  3,
                                                   "wins":  {
                                                                "ALPHA":  2,
@@ -245,21 +256,21 @@
                                                               ]
                                               },
                                               {
-                                                  "date":  "2026-11-14",
+                                                  "date":  "2026-11-02",
                                                   "matches":  5,
                                                   "wins":  {
-                                                               "ALPHA":  2,
-                                                               "BRAVO":  3
+                                                               "ALPHA":  3,
+                                                               "BRAVO":  2
                                                            },
                                                   "winners":  [
-                                                                  "BRAVO"
+                                                                  "ALPHA"
                                                               ]
                                               },
                                               {
-                                                  "date":  "2026-11-06",
-                                                  "matches":  5,
+                                                  "date":  "2026-10-17",
+                                                  "matches":  6,
                                                   "wins":  {
-                                                               "ALPHA":  0,
+                                                               "ALPHA":  1,
                                                                "BRAVO":  5
                                                            },
                                                   "winners":  [
@@ -267,22 +278,11 @@
                                                               ]
                                               },
                                               {
-                                                  "date":  "2026-10-27",
-                                                  "matches":  7,
+                                                  "date":  "2026-10-04",
+                                                  "matches":  3,
                                                   "wins":  {
-                                                               "ALPHA":  4,
-                                                               "BRAVO":  3
-                                                           },
-                                                  "winners":  [
-                                                                  "ALPHA"
-                                                              ]
-                                              },
-                                              {
-                                                  "date":  "2026-10-16",
-                                                  "matches":  7,
-                                                  "wins":  {
-                                                               "ALPHA":  5,
-                                                               "BRAVO":  2
+                                                               "ALPHA":  3,
+                                                               "BRAVO":  0
                                                            },
                                                   "winners":  [
                                                                   "ALPHA"
@@ -333,29 +333,29 @@
                                                   {
                                                       "rank":  1,
                                                       "name":  "ALPHA",
-                                                      "today":  4,
-                                                      "total":  36
+                                                      "today":  7,
+                                                      "total":  63
                                                   },
                                                   {
-                                                      "rank":  1,
+                                                      "rank":  2,
                                                       "name":  "BRAVO",
-                                                      "today":  4,
-                                                      "total":  36
+                                                      "today":  2,
+                                                      "total":  18
                                                   },
                                                   {
-                                                      "rank":  3,
+                                                      "rank":  2,
                                                       "name":  "DELTA",
-                                                      "today":  3,
-                                                      "total":  27
+                                                      "today":  2,
+                                                      "total":  18
                                                   }
                                               ],
                                   "details":  {
                                                   "match_count":  11,
                                                   "combat":  {
                                                                  "ALPHA":  {
-                                                                               "kill":  49,
-                                                                               "death":  16,
-                                                                               "self":  3,
+                                                                               "kill":  27,
+                                                                               "death":  31,
+                                                                               "self":  1,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -365,9 +365,9 @@
                                                                                           }
                                                                            },
                                                                  "BRAVO":  {
-                                                                               "kill":  20,
-                                                                               "death":  29,
-                                                                               "self":  2,
+                                                                               "kill":  43,
+                                                                               "death":  40,
+                                                                               "self":  4,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -377,9 +377,9 @@
                                                                                           }
                                                                            },
                                                                  "DELTA":  {
-                                                                               "kill":  23,
-                                                                               "death":  36,
-                                                                               "self":  1,
+                                                                               "kill":  32,
+                                                                               "death":  34,
+                                                                               "self":  4,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -393,11 +393,11 @@
                                                                  {
                                                                      "emoji":  "",
                                                                      "title":  "Meilleur tueur",
-                                                                     "value":  49,
+                                                                     "value":  43,
                                                                      "unit":  "kills",
                                                                      "holders":  [
                                                                                      [
-                                                                                         "ALPHA"
+                                                                                         "BRAVO"
                                                                                      ]
                                                                                  ]
                                                                  },
@@ -427,11 +427,11 @@
                                                                  {
                                                                      "emoji":  "",
                                                                      "title":  "Kamikaze",
-                                                                     "value":  3,
+                                                                     "value":  4,
                                                                      "unit":  "auto-kills",
                                                                      "holders":  [
                                                                                      [
-                                                                                         "ALPHA"
+                                                                                         "DELTA"
                                                                                      ]
                                                                                  ]
                                                                  },
@@ -495,25 +495,25 @@
                                                     "detailed_matches":  84,
                                                     "players":  {
                                                                     "ALPHA":  {
-                                                                                  "wins":  38,
+                                                                                  "wins":  36,
                                                                                   "evenings_won":  2,
-                                                                                  "kills":  259,
-                                                                                  "deaths":  294,
-                                                                                  "self_kills":  0
+                                                                                  "kills":  388,
+                                                                                  "deaths":  341,
+                                                                                  "self_kills":  8
                                                                               },
                                                                     "BRAVO":  {
-                                                                                  "wins":  23,
-                                                                                  "evenings_won":  2,
-                                                                                  "kills":  329,
-                                                                                  "deaths":  334,
-                                                                                  "self_kills":  21
+                                                                                  "wins":  25,
+                                                                                  "evenings_won":  0,
+                                                                                  "kills":  398,
+                                                                                  "deaths":  299,
+                                                                                  "self_kills":  14
                                                                               },
                                                                     "DELTA":  {
                                                                                   "wins":  23,
-                                                                                  "evenings_won":  2,
-                                                                                  "kills":  414,
-                                                                                  "deaths":  296,
-                                                                                  "self_kills":  14
+                                                                                  "evenings_won":  4,
+                                                                                  "kills":  327,
+                                                                                  "deaths":  415,
+                                                                                  "self_kills":  9
                                                                               }
                                                                 }
                                                 },
@@ -529,25 +529,25 @@
                                                     "detailed_matches":  54,
                                                     "players":  {
                                                                     "ALPHA":  {
-                                                                                  "wins":  32,
-                                                                                  "evenings_won":  3,
-                                                                                  "kills":  514,
-                                                                                  "deaths":  532,
-                                                                                  "self_kills":  15
+                                                                                  "wins":  46,
+                                                                                  "evenings_won":  2,
+                                                                                  "kills":  442,
+                                                                                  "deaths":  453,
+                                                                                  "self_kills":  19
                                                                               },
                                                                     "BRAVO":  {
-                                                                                  "wins":  36,
-                                                                                  "evenings_won":  3,
-                                                                                  "kills":  346,
-                                                                                  "deaths":  332,
-                                                                                  "self_kills":  21
+                                                                                  "wins":  29,
+                                                                                  "evenings_won":  0,
+                                                                                  "kills":  325,
+                                                                                  "deaths":  493,
+                                                                                  "self_kills":  22
                                                                               },
                                                                     "DELTA":  {
-                                                                                  "wins":  40,
-                                                                                  "evenings_won":  3,
-                                                                                  "kills":  490,
-                                                                                  "deaths":  478,
-                                                                                  "self_kills":  20
+                                                                                  "wins":  33,
+                                                                                  "evenings_won":  7,
+                                                                                  "kills":  499,
+                                                                                  "deaths":  394,
+                                                                                  "self_kills":  27
                                                                               }
                                                                 }
                                                 }
@@ -555,113 +555,77 @@
                                 "all_time":  {
                                                  "first_evening":  "2024-10-03",
                                                  "last_evening":  "2026-12-09",
-                                                 "evenings":  18,
-                                                 "matches":  234,
-                                                 "detailed_matches":  234,
+                                                 "evenings":  60,
+                                                 "matches":  780,
+                                                 "detailed_matches":  780,
                                                  "players":  {
                                                                  "ALPHA":  {
-                                                                               "wins":  74,
-                                                                               "evenings_won":  6,
-                                                                               "kills":  1008,
-                                                                               "deaths":  904,
-                                                                               "self_kills":  56
+                                                                               "wins":  277,
+                                                                               "evenings_won":  18,
+                                                                               "kills":  2888,
+                                                                               "deaths":  3664,
+                                                                               "self_kills":  37
                                                                            },
                                                                  "BRAVO":  {
-                                                                               "wins":  85,
-                                                                               "evenings_won":  5,
-                                                                               "kills":  768,
-                                                                               "deaths":  1021,
-                                                                               "self_kills":  4
+                                                                               "wins":  258,
+                                                                               "evenings_won":  22,
+                                                                               "kills":  3499,
+                                                                               "deaths":  3679,
+                                                                               "self_kills":  170
                                                                            },
                                                                  "DELTA":  {
-                                                                               "wins":  75,
-                                                                               "evenings_won":  7,
-                                                                               "kills":  702,
-                                                                               "deaths":  1111,
-                                                                               "self_kills":  2
+                                                                               "wins":  245,
+                                                                               "evenings_won":  20,
+                                                                               "kills":  3315,
+                                                                               "deaths":  2533,
+                                                                               "self_kills":  121
                                                                            }
                                                              }
                                              },
                                 "history":  [
                                                 {
                                                     "date":  "2026-12-09",
-                                                    "matches":  7,
+                                                    "matches":  4,
                                                     "wins":  {
                                                                  "ALPHA":  1,
-                                                                 "BRAVO":  5,
-                                                                 "DELTA":  1
+                                                                 "BRAVO":  3,
+                                                                 "DELTA":  0
                                                              },
                                                     "winners":  [
                                                                     "BRAVO"
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-11-26",
-                                                    "matches":  7,
-                                                    "wins":  {
-                                                                 "ALPHA":  1,
-                                                                 "BRAVO":  4,
-                                                                 "DELTA":  2
-                                                             },
-                                                    "winners":  [
-                                                                    "BRAVO"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-11-18",
-                                                    "matches":  9,
+                                                    "date":  "2026-11-27",
+                                                    "matches":  12,
                                                     "wins":  {
                                                                  "ALPHA":  4,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  2
-                                                             },
-                                                    "winners":  [
-                                                                    "ALPHA"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-11-07",
-                                                    "matches":  9,
-                                                    "wins":  {
-                                                                 "ALPHA":  5,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  1
-                                                             },
-                                                    "winners":  [
-                                                                    "ALPHA"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-10-25",
-                                                    "matches":  14,
-                                                    "wins":  {
-                                                                 "ALPHA":  5,
-                                                                 "BRAVO":  5,
+                                                                 "BRAVO":  4,
                                                                  "DELTA":  4
                                                              },
                                                     "winners":  [
                                                                     "ALPHA",
-                                                                    "BRAVO"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-10-16",
-                                                    "matches":  7,
-                                                    "wins":  {
-                                                                 "ALPHA":  1,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  3
-                                                             },
-                                                    "winners":  [
                                                                     "BRAVO",
                                                                     "DELTA"
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-09-30",
-                                                    "matches":  5,
+                                                    "date":  "2026-11-12",
+                                                    "matches":  11,
                                                     "wins":  {
-                                                                 "ALPHA":  0,
+                                                                 "ALPHA":  2,
+                                                                 "BRAVO":  5,
+                                                                 "DELTA":  4
+                                                             },
+                                                    "winners":  [
+                                                                    "BRAVO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-10-27",
+                                                    "matches":  6,
+                                                    "wins":  {
+                                                                 "ALPHA":  1,
                                                                  "BRAVO":  5,
                                                                  "DELTA":  0
                                                              },
@@ -670,27 +634,65 @@
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-09-15",
+                                                    "date":  "2026-10-12",
+                                                    "matches":  2,
+                                                    "wins":  {
+                                                                 "ALPHA":  1,
+                                                                 "BRAVO":  0,
+                                                                 "DELTA":  1
+                                                             },
+                                                    "winners":  [
+                                                                    "ALPHA",
+                                                                    "DELTA"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-09-30",
+                                                    "matches":  10,
+                                                    "wins":  {
+                                                                 "ALPHA":  5,
+                                                                 "BRAVO":  0,
+                                                                 "DELTA":  5
+                                                             },
+                                                    "winners":  [
+                                                                    "ALPHA",
+                                                                    "DELTA"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-09-17",
+                                                    "matches":  10,
+                                                    "wins":  {
+                                                                 "ALPHA":  1,
+                                                                 "BRAVO":  4,
+                                                                 "DELTA":  5
+                                                             },
+                                                    "winners":  [
+                                                                    "DELTA"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-09-03",
                                                     "matches":  7,
                                                     "wins":  {
-                                                                 "ALPHA":  4,
-                                                                 "BRAVO":  0,
-                                                                 "DELTA":  3
-                                                             },
-                                                    "winners":  [
-                                                                    "ALPHA"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-09-01",
-                                                    "matches":  8,
-                                                    "wins":  {
-                                                                 "ALPHA":  3,
+                                                                 "ALPHA":  1,
                                                                  "BRAVO":  5,
-                                                                 "DELTA":  0
+                                                                 "DELTA":  1
                                                              },
                                                     "winners":  [
                                                                     "BRAVO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-08-18",
+                                                    "matches":  8,
+                                                    "wins":  {
+                                                                 "ALPHA":  2,
+                                                                 "BRAVO":  2,
+                                                                 "DELTA":  4
+                                                             },
+                                                    "winners":  [
+                                                                    "DELTA"
                                                                 ]
                                                 }
                                             ],
@@ -747,7 +749,7 @@
                                  "players":  [
                                                  {
                                                      "rank":  1,
-                                                     "name":  "ALPHA",
+                                                     "name":  "BRAVO",
                                                      "today":  4,
                                                      "total":  36
                                                  },
@@ -759,23 +761,23 @@
                                                  },
                                                  {
                                                      "rank":  3,
-                                                     "name":  "BRAVO",
-                                                     "today":  2,
-                                                     "total":  18
+                                                     "name":  "ALPHA",
+                                                     "today":  3,
+                                                     "total":  27
                                                  },
                                                  {
-                                                     "rank":  3,
+                                                     "rank":  4,
                                                      "name":  "DELTA",
-                                                     "today":  2,
-                                                     "total":  18
+                                                     "today":  1,
+                                                     "total":  9
                                                  }
                                              ],
                                  "details":  {
                                                  "match_count":  12,
                                                  "combat":  {
                                                                 "ALPHA":  {
-                                                                              "kill":  38,
-                                                                              "death":  30,
+                                                                              "kill":  16,
+                                                                              "death":  45,
                                                                               "self":  3,
                                                                               "killFrom":  {
 
@@ -787,9 +789,9 @@
                                                                                          }
                                                                           },
                                                                 "BRAVO":  {
-                                                                              "kill":  18,
-                                                                              "death":  18,
-                                                                              "self":  3,
+                                                                              "kill":  38,
+                                                                              "death":  23,
+                                                                              "self":  2,
                                                                               "killFrom":  {
 
                                                                                            },
@@ -800,9 +802,9 @@
                                                                                          }
                                                                           },
                                                                 "DELTA":  {
-                                                                              "kill":  44,
-                                                                              "death":  36,
-                                                                              "self":  1,
+                                                                              "kill":  40,
+                                                                              "death":  13,
+                                                                              "self":  3,
                                                                               "killFrom":  {
 
                                                                                            },
@@ -813,9 +815,9 @@
                                                                                          }
                                                                           },
                                                                 "ECHO":  {
-                                                                             "kill":  21,
-                                                                             "death":  33,
-                                                                             "self":  1,
+                                                                             "kill":  30,
+                                                                             "death":  19,
+                                                                             "self":  4,
                                                                              "killFrom":  {
 
                                                                                           },
@@ -830,7 +832,7 @@
                                                                 {
                                                                     "emoji":  "",
                                                                     "title":  "Meilleur tueur",
-                                                                    "value":  44,
+                                                                    "value":  40,
                                                                     "unit":  "kills",
                                                                     "holders":  [
                                                                                     [
@@ -864,11 +866,11 @@
                                                                 {
                                                                     "emoji":  "",
                                                                     "title":  "Kamikaze",
-                                                                    "value":  3,
+                                                                    "value":  4,
                                                                     "unit":  "auto-kills",
                                                                     "holders":  [
                                                                                     [
-                                                                                        "BRAVO"
+                                                                                        "ECHO"
                                                                                     ]
                                                                                 ]
                                                                 },
@@ -933,32 +935,32 @@
                                                    "detailed_matches":  84,
                                                    "players":  {
                                                                    "ALPHA":  {
-                                                                                 "wins":  27,
-                                                                                 "evenings_won":  3,
-                                                                                 "kills":  412,
-                                                                                 "deaths":  371,
-                                                                                 "self_kills":  10
+                                                                                 "wins":  18,
+                                                                                 "evenings_won":  2,
+                                                                                 "kills":  347,
+                                                                                 "deaths":  403,
+                                                                                 "self_kills":  12
                                                                              },
                                                                    "BRAVO":  {
-                                                                                 "wins":  17,
-                                                                                 "evenings_won":  1,
-                                                                                 "kills":  274,
-                                                                                 "deaths":  317,
-                                                                                 "self_kills":  17
-                                                                             },
-                                                                   "DELTA":  {
-                                                                                 "wins":  18,
-                                                                                 "evenings_won":  0,
-                                                                                 "kills":  253,
-                                                                                 "deaths":  294,
+                                                                                 "wins":  19,
+                                                                                 "evenings_won":  3,
+                                                                                 "kills":  348,
+                                                                                 "deaths":  284,
                                                                                  "self_kills":  8
                                                                              },
+                                                                   "DELTA":  {
+                                                                                 "wins":  21,
+                                                                                 "evenings_won":  0,
+                                                                                 "kills":  264,
+                                                                                 "deaths":  314,
+                                                                                 "self_kills":  0
+                                                                             },
                                                                    "ECHO":  {
-                                                                                "wins":  22,
-                                                                                "evenings_won":  2,
-                                                                                "kills":  354,
-                                                                                "deaths":  313,
-                                                                                "self_kills":  8
+                                                                                "wins":  26,
+                                                                                "evenings_won":  1,
+                                                                                "kills":  345,
+                                                                                "deaths":  307,
+                                                                                "self_kills":  16
                                                                             }
                                                                }
                                                },
@@ -974,32 +976,32 @@
                                                    "detailed_matches":  54,
                                                    "players":  {
                                                                    "ALPHA":  {
-                                                                                 "wins":  34,
-                                                                                 "evenings_won":  4,
-                                                                                 "kills":  506,
-                                                                                 "deaths":  338,
-                                                                                 "self_kills":  3
+                                                                                 "wins":  30,
+                                                                                 "evenings_won":  2,
+                                                                                 "kills":  416,
+                                                                                 "deaths":  470,
+                                                                                 "self_kills":  27
                                                                              },
                                                                    "BRAVO":  {
-                                                                                 "wins":  27,
+                                                                                 "wins":  25,
                                                                                  "evenings_won":  1,
-                                                                                 "kills":  402,
-                                                                                 "deaths":  534,
-                                                                                 "self_kills":  16
+                                                                                 "kills":  530,
+                                                                                 "deaths":  508,
+                                                                                 "self_kills":  7
                                                                              },
                                                                    "DELTA":  {
-                                                                                 "wins":  21,
-                                                                                 "evenings_won":  3,
-                                                                                 "kills":  429,
-                                                                                 "deaths":  465,
-                                                                                 "self_kills":  2
+                                                                                 "wins":  24,
+                                                                                 "evenings_won":  2,
+                                                                                 "kills":  538,
+                                                                                 "deaths":  537,
+                                                                                 "self_kills":  13
                                                                              },
                                                                    "ECHO":  {
-                                                                                "wins":  26,
-                                                                                "evenings_won":  1,
-                                                                                "kills":  370,
-                                                                                "deaths":  410,
-                                                                                "self_kills":  7
+                                                                                "wins":  29,
+                                                                                "evenings_won":  4,
+                                                                                "kills":  435,
+                                                                                "deaths":  338,
+                                                                                "self_kills":  23
                                                                             }
                                                                }
                                                }
@@ -1007,86 +1009,140 @@
                                "all_time":  {
                                                 "first_evening":  "2024-10-03",
                                                 "last_evening":  "2026-12-09",
-                                                "evenings":  18,
-                                                "matches":  234,
-                                                "detailed_matches":  234,
+                                                "evenings":  60,
+                                                "matches":  780,
+                                                "detailed_matches":  780,
                                                 "players":  {
                                                                 "ALPHA":  {
-                                                                              "wins":  65,
-                                                                              "evenings_won":  5,
-                                                                              "kills":  756,
-                                                                              "deaths":  825,
-                                                                              "self_kills":  1
+                                                                              "wins":  208,
+                                                                              "evenings_won":  11,
+                                                                              "kills":  3208,
+                                                                              "deaths":  2546,
+                                                                              "self_kills":  167
                                                                           },
                                                                 "BRAVO":  {
-                                                                              "wins":  60,
-                                                                              "evenings_won":  6,
-                                                                              "kills":  768,
-                                                                              "deaths":  1040,
-                                                                              "self_kills":  15
+                                                                              "wins":  186,
+                                                                              "evenings_won":  16,
+                                                                              "kills":  2669,
+                                                                              "deaths":  2954,
+                                                                              "self_kills":  88
                                                                           },
                                                                 "DELTA":  {
-                                                                              "wins":  51,
-                                                                              "evenings_won":  5,
-                                                                              "kills":  851,
-                                                                              "deaths":  859,
-                                                                              "self_kills":  14
+                                                                              "wins":  206,
+                                                                              "evenings_won":  15,
+                                                                              "kills":  3366,
+                                                                              "deaths":  2407,
+                                                                              "self_kills":  26
                                                                           },
                                                                 "ECHO":  {
-                                                                             "wins":  58,
-                                                                             "evenings_won":  2,
-                                                                             "kills":  1139,
-                                                                             "deaths":  930,
-                                                                             "self_kills":  12
+                                                                             "wins":  180,
+                                                                             "evenings_won":  18,
+                                                                             "kills":  3876,
+                                                                             "deaths":  3284,
+                                                                             "self_kills":  114
                                                                          }
                                                             }
                                             },
                                "history":  [
                                                {
                                                    "date":  "2026-12-09",
-                                                   "matches":  10,
+                                                   "matches":  8,
                                                    "wins":  {
                                                                 "ALPHA":  4,
-                                                                "BRAVO":  2,
-                                                                "DELTA":  1,
-                                                                "ECHO":  3
-                                                            },
-                                                   "winners":  [
-                                                                   "ALPHA"
-                                                               ]
-                                               },
-                                               {
-                                                   "date":  "2026-12-02",
-                                                   "matches":  10,
-                                                   "wins":  {
-                                                                "ALPHA":  4,
-                                                                "BRAVO":  1,
-                                                                "DELTA":  3,
-                                                                "ECHO":  2
-                                                            },
-                                                   "winners":  [
-                                                                   "ALPHA"
-                                                               ]
-                                               },
-                                               {
-                                                   "date":  "2026-11-21",
-                                                   "matches":  5,
-                                                   "wins":  {
-                                                                "ALPHA":  1,
                                                                 "BRAVO":  0,
                                                                 "DELTA":  0,
                                                                 "ECHO":  4
+                                                            },
+                                                   "winners":  [
+                                                                   "ALPHA",
+                                                                   "ECHO"
+                                                               ]
+                                               },
+                                               {
+                                                   "date":  "2026-11-28",
+                                                   "matches":  14,
+                                                   "wins":  {
+                                                                "ALPHA":  3,
+                                                                "BRAVO":  1,
+                                                                "DELTA":  5,
+                                                                "ECHO":  5
+                                                            },
+                                                   "winners":  [
+                                                                   "DELTA",
+                                                                   "ECHO"
+                                                               ]
+                                               },
+                                               {
+                                                   "date":  "2026-11-18",
+                                                   "matches":  7,
+                                                   "wins":  {
+                                                                "ALPHA":  2,
+                                                                "BRAVO":  2,
+                                                                "DELTA":  3,
+                                                                "ECHO":  0
+                                                            },
+                                                   "winners":  [
+                                                                   "DELTA"
+                                                               ]
+                                               },
+                                               {
+                                                   "date":  "2026-11-05",
+                                                   "matches":  6,
+                                                   "wins":  {
+                                                                "ALPHA":  2,
+                                                                "BRAVO":  0,
+                                                                "DELTA":  1,
+                                                                "ECHO":  3
                                                             },
                                                    "winners":  [
                                                                    "ECHO"
                                                                ]
                                                },
                                                {
-                                                   "date":  "2026-11-13",
-                                                   "matches":  16,
+                                                   "date":  "2026-10-22",
+                                                   "matches":  6,
                                                    "wins":  {
-                                                                "ALPHA":  4,
+                                                                "ALPHA":  0,
                                                                 "BRAVO":  4,
+                                                                "DELTA":  2,
+                                                                "ECHO":  0
+                                                            },
+                                                   "winners":  [
+                                                                   "BRAVO"
+                                                               ]
+                                               },
+                                               {
+                                                   "date":  "2026-10-15",
+                                                   "matches":  8,
+                                                   "wins":  {
+                                                                "ALPHA":  2,
+                                                                "BRAVO":  3,
+                                                                "DELTA":  2,
+                                                                "ECHO":  1
+                                                            },
+                                                   "winners":  [
+                                                                   "BRAVO"
+                                                               ]
+                                               },
+                                               {
+                                                   "date":  "2026-10-06",
+                                                   "matches":  10,
+                                                   "wins":  {
+                                                                "ALPHA":  2,
+                                                                "BRAVO":  1,
+                                                                "DELTA":  4,
+                                                                "ECHO":  3
+                                                            },
+                                                   "winners":  [
+                                                                   "DELTA"
+                                                               ]
+                                               },
+                                               {
+                                                   "date":  "2026-09-24",
+                                                   "matches":  9,
+                                                   "wins":  {
+                                                                "ALPHA":  0,
+                                                                "BRAVO":  1,
                                                                 "DELTA":  3,
                                                                 "ECHO":  5
                                                             },
@@ -1095,82 +1151,30 @@
                                                                ]
                                                },
                                                {
-                                                   "date":  "2026-11-01",
-                                                   "matches":  9,
+                                                   "date":  "2026-09-16",
+                                                   "matches":  15,
                                                    "wins":  {
-                                                                "ALPHA":  3,
-                                                                "BRAVO":  0,
-                                                                "DELTA":  2,
-                                                                "ECHO":  4
-                                                            },
-                                                   "winners":  [
-                                                                   "ECHO"
-                                                               ]
-                                               },
-                                               {
-                                                   "date":  "2026-10-20",
-                                                   "matches":  8,
-                                                   "wins":  {
-                                                                "ALPHA":  5,
-                                                                "BRAVO":  2,
-                                                                "DELTA":  1,
-                                                                "ECHO":  0
-                                                            },
-                                                   "winners":  [
-                                                                   "ALPHA"
-                                                               ]
-                                               },
-                                               {
-                                                   "date":  "2026-10-11",
-                                                   "matches":  12,
-                                                   "wins":  {
-                                                                "ALPHA":  2,
+                                                                "ALPHA":  4,
                                                                 "BRAVO":  5,
-                                                                "DELTA":  4,
+                                                                "DELTA":  5,
                                                                 "ECHO":  1
                                                             },
                                                    "winners":  [
-                                                                   "BRAVO"
-                                                               ]
-                                               },
-                                               {
-                                                   "date":  "2026-09-26",
-                                                   "matches":  9,
-                                                   "wins":  {
-                                                                "ALPHA":  1,
-                                                                "BRAVO":  3,
-                                                                "DELTA":  5,
-                                                                "ECHO":  0
-                                                            },
-                                                   "winners":  [
+                                                                   "BRAVO",
                                                                    "DELTA"
                                                                ]
                                                },
                                                {
-                                                   "date":  "2026-09-11",
-                                                   "matches":  15,
+                                                   "date":  "2026-09-03",
+                                                   "matches":  12,
                                                    "wins":  {
-                                                                "ALPHA":  5,
+                                                                "ALPHA":  2,
                                                                 "BRAVO":  3,
-                                                                "DELTA":  4,
-                                                                "ECHO":  3
+                                                                "DELTA":  2,
+                                                                "ECHO":  5
                                                             },
                                                    "winners":  [
-                                                                   "ALPHA"
-                                                               ]
-                                               },
-                                               {
-                                                   "date":  "2026-09-04",
-                                                   "matches":  10,
-                                                   "wins":  {
-                                                                "ALPHA":  5,
-                                                                "BRAVO":  0,
-                                                                "DELTA":  5,
-                                                                "ECHO":  0
-                                                            },
-                                                   "winners":  [
-                                                                   "ALPHA",
-                                                                   "DELTA"
+                                                                   "ECHO"
                                                                ]
                                                }
                                            ],
@@ -1233,48 +1237,48 @@
                                   "players":  [
                                                   {
                                                       "rank":  1,
-                                                      "name":  "KILO",
+                                                      "name":  "LIMA",
+                                                      "today":  5,
+                                                      "total":  45
+                                                  },
+                                                  {
+                                                      "rank":  2,
+                                                      "name":  "TANGO",
                                                       "today":  4,
                                                       "total":  36
                                                   },
                                                   {
-                                                      "rank":  2,
+                                                      "rank":  3,
                                                       "name":  "ALPHA",
-                                                      "today":  3,
-                                                      "total":  27
+                                                      "today":  2,
+                                                      "total":  18
                                                   },
                                                   {
                                                       "rank":  3,
+                                                      "name":  "ECHO",
+                                                      "today":  2,
+                                                      "total":  18
+                                                  },
+                                                  {
+                                                      "rank":  5,
                                                       "name":  "BRAVO",
-                                                      "today":  2,
-                                                      "total":  18
-                                                  },
-                                                  {
-                                                      "rank":  3,
-                                                      "name":  "LIMA",
-                                                      "today":  2,
-                                                      "total":  18
-                                                  },
-                                                  {
-                                                      "rank":  3,
-                                                      "name":  "TANGO",
-                                                      "today":  2,
-                                                      "total":  18
-                                                  },
-                                                  {
-                                                      "rank":  6,
-                                                      "name":  "DELTA",
                                                       "today":  1,
                                                       "total":  9
                                                   },
                                                   {
-                                                      "rank":  7,
-                                                      "name":  "ECHO",
+                                                      "rank":  6,
+                                                      "name":  "DELTA",
                                                       "today":  0,
                                                       "total":  0
                                                   },
                                                   {
-                                                      "rank":  7,
+                                                      "rank":  6,
+                                                      "name":  "KILO",
+                                                      "today":  0,
+                                                      "total":  0
+                                                  },
+                                                  {
+                                                      "rank":  6,
                                                       "name":  "OSCAR",
                                                       "today":  0,
                                                       "total":  0
@@ -1284,9 +1288,9 @@
                                                   "match_count":  14,
                                                   "combat":  {
                                                                  "ALPHA":  {
-                                                                               "kill":  12,
-                                                                               "death":  24,
-                                                                               "self":  1,
+                                                                               "kill":  46,
+                                                                               "death":  17,
+                                                                               "self":  3,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -1301,9 +1305,9 @@
                                                                                           }
                                                                            },
                                                                  "BRAVO":  {
-                                                                               "kill":  39,
-                                                                               "death":  48,
-                                                                               "self":  4,
+                                                                               "kill":  46,
+                                                                               "death":  28,
+                                                                               "self":  2,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -1318,9 +1322,9 @@
                                                                                           }
                                                                            },
                                                                  "DELTA":  {
-                                                                               "kill":  19,
-                                                                               "death":  45,
-                                                                               "self":  2,
+                                                                               "kill":  14,
+                                                                               "death":  25,
+                                                                               "self":  1,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -1335,9 +1339,9 @@
                                                                                           }
                                                                            },
                                                                  "ECHO":  {
-                                                                              "kill":  11,
-                                                                              "death":  34,
-                                                                              "self":  4,
+                                                                              "kill":  25,
+                                                                              "death":  46,
+                                                                              "self":  1,
                                                                               "killFrom":  {
 
                                                                                            },
@@ -1352,9 +1356,9 @@
                                                                                          }
                                                                           },
                                                                  "KILO":  {
-                                                                              "kill":  22,
-                                                                              "death":  43,
-                                                                              "self":  3,
+                                                                              "kill":  40,
+                                                                              "death":  21,
+                                                                              "self":  2,
                                                                               "killFrom":  {
 
                                                                                            },
@@ -1369,9 +1373,9 @@
                                                                                          }
                                                                           },
                                                                  "LIMA":  {
-                                                                              "kill":  32,
+                                                                              "kill":  34,
                                                                               "death":  40,
-                                                                              "self":  2,
+                                                                              "self":  0,
                                                                               "killFrom":  {
 
                                                                                            },
@@ -1386,9 +1390,9 @@
                                                                                          }
                                                                           },
                                                                  "OSCAR":  {
-                                                                               "kill":  13,
-                                                                               "death":  31,
-                                                                               "self":  3,
+                                                                               "kill":  34,
+                                                                               "death":  10,
+                                                                               "self":  1,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -1403,9 +1407,9 @@
                                                                                           }
                                                                            },
                                                                  "TANGO":  {
-                                                                               "kill":  42,
+                                                                               "kill":  32,
                                                                                "death":  41,
-                                                                               "self":  4,
+                                                                               "self":  3,
                                                                                "killFrom":  {
 
                                                                                             },
@@ -1424,11 +1428,11 @@
                                                                  {
                                                                      "emoji":  "",
                                                                      "title":  "Meilleur tueur",
-                                                                     "value":  42,
+                                                                     "value":  46,
                                                                      "unit":  "kills",
                                                                      "holders":  [
                                                                                      [
-                                                                                         "TANGO"
+                                                                                         "BRAVO"
                                                                                      ]
                                                                                  ]
                                                                  },
@@ -1458,7 +1462,7 @@
                                                                  {
                                                                      "emoji":  "",
                                                                      "title":  "Kamikaze",
-                                                                     "value":  4,
+                                                                     "value":  3,
                                                                      "unit":  "auto-kills",
                                                                      "holders":  [
                                                                                      [
@@ -1531,60 +1535,60 @@
                                                     "detailed_matches":  84,
                                                     "players":  {
                                                                     "ALPHA":  {
-                                                                                  "wins":  11,
+                                                                                  "wins":  14,
                                                                                   "evenings_won":  0,
-                                                                                  "kills":  280,
-                                                                                  "deaths":  315,
-                                                                                  "self_kills":  20
+                                                                                  "kills":  262,
+                                                                                  "deaths":  263,
+                                                                                  "self_kills":  21
                                                                               },
                                                                     "BRAVO":  {
-                                                                                  "wins":  13,
-                                                                                  "evenings_won":  0,
-                                                                                  "kills":  384,
-                                                                                  "deaths":  253,
-                                                                                  "self_kills":  17
+                                                                                  "wins":  11,
+                                                                                  "evenings_won":  1,
+                                                                                  "kills":  359,
+                                                                                  "deaths":  387,
+                                                                                  "self_kills":  6
                                                                               },
                                                                     "DELTA":  {
-                                                                                  "wins":  9,
+                                                                                  "wins":  10,
                                                                                   "evenings_won":  1,
-                                                                                  "kills":  253,
-                                                                                  "deaths":  353,
-                                                                                  "self_kills":  8
+                                                                                  "kills":  392,
+                                                                                  "deaths":  313,
+                                                                                  "self_kills":  20
                                                                               },
                                                                     "ECHO":  {
-                                                                                 "wins":  7,
+                                                                                 "wins":  9,
                                                                                  "evenings_won":  0,
-                                                                                 "kills":  416,
-                                                                                 "deaths":  394,
-                                                                                 "self_kills":  9
-                                                                             },
-                                                                    "KILO":  {
-                                                                                 "wins":  15,
-                                                                                 "evenings_won":  2,
-                                                                                 "kills":  263,
-                                                                                 "deaths":  322,
-                                                                                 "self_kills":  8
-                                                                             },
-                                                                    "LIMA":  {
-                                                                                 "wins":  8,
-                                                                                 "evenings_won":  2,
-                                                                                 "kills":  287,
-                                                                                 "deaths":  310,
+                                                                                 "kills":  273,
+                                                                                 "deaths":  387,
                                                                                  "self_kills":  2
                                                                              },
+                                                                    "KILO":  {
+                                                                                 "wins":  6,
+                                                                                 "evenings_won":  0,
+                                                                                 "kills":  257,
+                                                                                 "deaths":  311,
+                                                                                 "self_kills":  2
+                                                                             },
+                                                                    "LIMA":  {
+                                                                                 "wins":  11,
+                                                                                 "evenings_won":  1,
+                                                                                 "kills":  323,
+                                                                                 "deaths":  339,
+                                                                                 "self_kills":  19
+                                                                             },
                                                                     "OSCAR":  {
-                                                                                  "wins":  14,
-                                                                                  "evenings_won":  1,
-                                                                                  "kills":  300,
-                                                                                  "deaths":  269,
-                                                                                  "self_kills":  17
+                                                                                  "wins":  9,
+                                                                                  "evenings_won":  3,
+                                                                                  "kills":  417,
+                                                                                  "deaths":  357,
+                                                                                  "self_kills":  14
                                                                               },
                                                                     "TANGO":  {
-                                                                                  "wins":  7,
+                                                                                  "wins":  14,
                                                                                   "evenings_won":  0,
-                                                                                  "kills":  401,
-                                                                                  "deaths":  329,
-                                                                                  "self_kills":  7
+                                                                                  "kills":  283,
+                                                                                  "deaths":  370,
+                                                                                  "self_kills":  3
                                                                               }
                                                                 }
                                                 },
@@ -1600,60 +1604,60 @@
                                                     "detailed_matches":  54,
                                                     "players":  {
                                                                     "ALPHA":  {
-                                                                                  "wins":  12,
+                                                                                  "wins":  11,
                                                                                   "evenings_won":  1,
-                                                                                  "kills":  525,
-                                                                                  "deaths":  333,
-                                                                                  "self_kills":  9
+                                                                                  "kills":  427,
+                                                                                  "deaths":  491,
+                                                                                  "self_kills":  14
                                                                               },
                                                                     "BRAVO":  {
-                                                                                  "wins":  11,
-                                                                                  "evenings_won":  0,
-                                                                                  "kills":  516,
-                                                                                  "deaths":  534,
-                                                                                  "self_kills":  8
+                                                                                  "wins":  10,
+                                                                                  "evenings_won":  3,
+                                                                                  "kills":  401,
+                                                                                  "deaths":  517,
+                                                                                  "self_kills":  3
                                                                               },
                                                                     "DELTA":  {
-                                                                                  "wins":  11,
-                                                                                  "evenings_won":  1,
-                                                                                  "kills":  509,
-                                                                                  "deaths":  524,
-                                                                                  "self_kills":  0
+                                                                                  "wins":  13,
+                                                                                  "evenings_won":  0,
+                                                                                  "kills":  534,
+                                                                                  "deaths":  475,
+                                                                                  "self_kills":  16
                                                                               },
                                                                     "ECHO":  {
-                                                                                 "wins":  19,
-                                                                                 "evenings_won":  2,
-                                                                                 "kills":  441,
-                                                                                 "deaths":  361,
-                                                                                 "self_kills":  17
+                                                                                 "wins":  22,
+                                                                                 "evenings_won":  0,
+                                                                                 "kills":  472,
+                                                                                 "deaths":  377,
+                                                                                 "self_kills":  6
                                                                              },
                                                                     "KILO":  {
-                                                                                 "wins":  21,
-                                                                                 "evenings_won":  2,
-                                                                                 "kills":  481,
-                                                                                 "deaths":  520,
-                                                                                 "self_kills":  23
+                                                                                 "wins":  23,
+                                                                                 "evenings_won":  0,
+                                                                                 "kills":  363,
+                                                                                 "deaths":  458,
+                                                                                 "self_kills":  3
                                                                              },
                                                                     "LIMA":  {
-                                                                                 "wins":  12,
+                                                                                 "wins":  7,
                                                                                  "evenings_won":  0,
-                                                                                 "kills":  399,
-                                                                                 "deaths":  449,
-                                                                                 "self_kills":  14
+                                                                                 "kills":  418,
+                                                                                 "deaths":  373,
+                                                                                 "self_kills":  13
                                                                              },
                                                                     "OSCAR":  {
-                                                                                  "wins":  13,
+                                                                                  "wins":  11,
                                                                                   "evenings_won":  2,
-                                                                                  "kills":  527,
-                                                                                  "deaths":  491,
-                                                                                  "self_kills":  10
+                                                                                  "kills":  531,
+                                                                                  "deaths":  486,
+                                                                                  "self_kills":  8
                                                                               },
                                                                     "TANGO":  {
-                                                                                  "wins":  9,
-                                                                                  "evenings_won":  1,
-                                                                                  "kills":  507,
-                                                                                  "deaths":  436,
-                                                                                  "self_kills":  2
+                                                                                  "wins":  11,
+                                                                                  "evenings_won":  3,
+                                                                                  "kills":  339,
+                                                                                  "deaths":  469,
+                                                                                  "self_kills":  1
                                                                               }
                                                                 }
                                                 }
@@ -1661,190 +1665,80 @@
                                 "all_time":  {
                                                  "first_evening":  "2024-10-03",
                                                  "last_evening":  "2026-12-09",
-                                                 "evenings":  18,
-                                                 "matches":  234,
-                                                 "detailed_matches":  234,
+                                                 "evenings":  60,
+                                                 "matches":  2340,
+                                                 "detailed_matches":  2340,
                                                  "players":  {
                                                                  "ALPHA":  {
-                                                                               "wins":  37,
-                                                                               "evenings_won":  2,
-                                                                               "kills":  1064,
-                                                                               "deaths":  783,
-                                                                               "self_kills":  36
+                                                                               "wins":  287,
+                                                                               "evenings_won":  10,
+                                                                               "kills":  7248,
+                                                                               "deaths":  10184,
+                                                                               "self_kills":  16
                                                                            },
                                                                  "BRAVO":  {
-                                                                               "wins":  31,
-                                                                               "evenings_won":  2,
-                                                                               "kills":  918,
-                                                                               "deaths":  707,
-                                                                               "self_kills":  55
+                                                                               "wins":  275,
+                                                                               "evenings_won":  7,
+                                                                               "kills":  11640,
+                                                                               "deaths":  10781,
+                                                                               "self_kills":  336
                                                                            },
                                                                  "DELTA":  {
-                                                                               "wins":  28,
-                                                                               "evenings_won":  2,
-                                                                               "kills":  894,
-                                                                               "deaths":  913,
-                                                                               "self_kills":  2
+                                                                               "wins":  355,
+                                                                               "evenings_won":  9,
+                                                                               "kills":  9062,
+                                                                               "deaths":  7986,
+                                                                               "self_kills":  68
                                                                            },
                                                                  "ECHO":  {
-                                                                              "wins":  19,
-                                                                              "evenings_won":  3,
-                                                                              "kills":  926,
-                                                                              "deaths":  889,
-                                                                              "self_kills":  56
+                                                                              "wins":  292,
+                                                                              "evenings_won":  8,
+                                                                              "kills":  10809,
+                                                                              "deaths":  11309,
+                                                                              "self_kills":  450
                                                                           },
                                                                  "KILO":  {
-                                                                              "wins":  22,
+                                                                              "wins":  275,
                                                                               "evenings_won":  2,
-                                                                              "kills":  983,
-                                                                              "deaths":  1023,
-                                                                              "self_kills":  16
+                                                                              "kills":  11652,
+                                                                              "deaths":  9286,
+                                                                              "self_kills":  203
                                                                           },
                                                                  "LIMA":  {
-                                                                              "wins":  33,
-                                                                              "evenings_won":  2,
-                                                                              "kills":  1128,
-                                                                              "deaths":  1075,
-                                                                              "self_kills":  21
+                                                                              "wins":  275,
+                                                                              "evenings_won":  12,
+                                                                              "kills":  9750,
+                                                                              "deaths":  8408,
+                                                                              "self_kills":  402
                                                                           },
                                                                  "OSCAR":  {
-                                                                               "wins":  33,
-                                                                               "evenings_won":  3,
-                                                                               "kills":  1099,
-                                                                               "deaths":  790,
-                                                                               "self_kills":  44
+                                                                               "wins":  292,
+                                                                               "evenings_won":  10,
+                                                                               "kills":  7128,
+                                                                               "deaths":  9735,
+                                                                               "self_kills":  381
                                                                            },
                                                                  "TANGO":  {
-                                                                               "wins":  31,
+                                                                               "wins":  289,
                                                                                "evenings_won":  2,
-                                                                               "kills":  1104,
-                                                                               "deaths":  1111,
-                                                                               "self_kills":  37
+                                                                               "kills":  7281,
+                                                                               "deaths":  11287,
+                                                                               "self_kills":  189
                                                                            }
                                                              }
                                              },
                                 "history":  [
                                                 {
                                                     "date":  "2026-12-09",
-                                                    "matches":  18,
-                                                    "wins":  {
-                                                                 "ALPHA":  0,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  1,
-                                                                 "ECHO":  3,
-                                                                 "KILO":  0,
-                                                                 "LIMA":  3,
-                                                                 "OSCAR":  4,
-                                                                 "TANGO":  4
-                                                             },
-                                                    "winners":  [
-                                                                    "OSCAR",
-                                                                    "TANGO"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-11-25",
-                                                    "matches":  26,
-                                                    "wins":  {
-                                                                 "ALPHA":  4,
-                                                                 "BRAVO":  2,
-                                                                 "DELTA":  5,
-                                                                 "ECHO":  4,
-                                                                 "KILO":  5,
-                                                                 "LIMA":  1,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  0
-                                                             },
-                                                    "winners":  [
-                                                                    "DELTA",
-                                                                    "KILO",
-                                                                    "OSCAR"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-11-10",
-                                                    "matches":  18,
+                                                    "matches":  17,
                                                     "wins":  {
                                                                  "ALPHA":  1,
                                                                  "BRAVO":  0,
-                                                                 "DELTA":  1,
-                                                                 "ECHO":  3,
-                                                                 "KILO":  5,
-                                                                 "LIMA":  0,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  3
-                                                             },
-                                                    "winners":  [
-                                                                    "KILO",
-                                                                    "OSCAR"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-10-31",
-                                                    "matches":  27,
-                                                    "wins":  {
-                                                                 "ALPHA":  4,
-                                                                 "BRAVO":  5,
-                                                                 "DELTA":  4,
-                                                                 "ECHO":  1,
-                                                                 "KILO":  5,
-                                                                 "LIMA":  1,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  2
-                                                             },
-                                                    "winners":  [
-                                                                    "BRAVO",
-                                                                    "KILO",
-                                                                    "OSCAR"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-10-21",
-                                                    "matches":  24,
-                                                    "wins":  {
-                                                                 "ALPHA":  4,
-                                                                 "BRAVO":  5,
                                                                  "DELTA":  1,
                                                                  "ECHO":  2,
                                                                  "KILO":  4,
-                                                                 "LIMA":  4,
-                                                                 "OSCAR":  0,
-                                                                 "TANGO":  4
-                                                             },
-                                                    "winners":  [
-                                                                    "BRAVO"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-10-12",
-                                                    "matches":  20,
-                                                    "wins":  {
-                                                                 "ALPHA":  1,
-                                                                 "BRAVO":  0,
-                                                                 "DELTA":  5,
-                                                                 "ECHO":  0,
-                                                                 "KILO":  5,
                                                                  "LIMA":  1,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  3
-                                                             },
-                                                    "winners":  [
-                                                                    "DELTA",
-                                                                    "KILO",
-                                                                    "OSCAR"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-09-28",
-                                                    "matches":  21,
-                                                    "wins":  {
-                                                                 "ALPHA":  2,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  4,
-                                                                 "ECHO":  0,
-                                                                 "KILO":  3,
-                                                                 "LIMA":  3,
-                                                                 "OSCAR":  1,
+                                                                 "OSCAR":  3,
                                                                  "TANGO":  5
                                                              },
                                                     "winners":  [
@@ -1852,124 +1746,238 @@
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-09-14",
-                                                    "matches":  20,
+                                                    "date":  "2026-12-02",
+                                                    "matches":  18,
                                                     "wins":  {
                                                                  "ALPHA":  0,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  2,
-                                                                 "ECHO":  3,
-                                                                 "KILO":  4,
-                                                                 "LIMA":  3,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  0
-                                                             },
-                                                    "winners":  [
-                                                                    "OSCAR"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-09-06",
-                                                    "matches":  21,
-                                                    "wins":  {
-                                                                 "ALPHA":  3,
                                                                  "BRAVO":  4,
-                                                                 "DELTA":  2,
-                                                                 "ECHO":  3,
-                                                                 "KILO":  2,
-                                                                 "LIMA":  0,
-                                                                 "OSCAR":  4,
-                                                                 "TANGO":  3
+                                                                 "DELTA":  4,
+                                                                 "ECHO":  0,
+                                                                 "KILO":  4,
+                                                                 "LIMA":  1,
+                                                                 "OSCAR":  3,
+                                                                 "TANGO":  2
                                                              },
                                                     "winners":  [
                                                                     "BRAVO",
-                                                                    "OSCAR"
+                                                                    "DELTA",
+                                                                    "KILO"
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-08-25",
-                                                    "matches":  22,
+                                                    "date":  "2026-11-20",
+                                                    "matches":  15,
                                                     "wins":  {
                                                                  "ALPHA":  2,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  5,
-                                                                 "ECHO":  3,
-                                                                 "KILO":  2,
+                                                                 "BRAVO":  2,
+                                                                 "DELTA":  2,
+                                                                 "ECHO":  1,
+                                                                 "KILO":  0,
                                                                  "LIMA":  1,
-                                                                 "OSCAR":  3,
-                                                                 "TANGO":  3
+                                                                 "OSCAR":  2,
+                                                                 "TANGO":  5
                                                              },
                                                     "winners":  [
-                                                                    "DELTA"
+                                                                    "TANGO"
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-08-10",
-                                                    "matches":  21,
+                                                    "date":  "2026-11-06",
+                                                    "matches":  30,
+                                                    "wins":  {
+                                                                 "ALPHA":  4,
+                                                                 "BRAVO":  5,
+                                                                 "DELTA":  4,
+                                                                 "ECHO":  0,
+                                                                 "KILO":  5,
+                                                                 "LIMA":  4,
+                                                                 "OSCAR":  4,
+                                                                 "TANGO":  4
+                                                             },
+                                                    "winners":  [
+                                                                    "BRAVO",
+                                                                    "KILO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-10-24",
+                                                    "matches":  25,
+                                                    "wins":  {
+                                                                 "ALPHA":  2,
+                                                                 "BRAVO":  5,
+                                                                 "DELTA":  3,
+                                                                 "ECHO":  5,
+                                                                 "KILO":  1,
+                                                                 "LIMA":  0,
+                                                                 "OSCAR":  4,
+                                                                 "TANGO":  5
+                                                             },
+                                                    "winners":  [
+                                                                    "BRAVO",
+                                                                    "ECHO",
+                                                                    "TANGO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-10-11",
+                                                    "matches":  16,
                                                     "wins":  {
                                                                  "ALPHA":  3,
                                                                  "BRAVO":  3,
-                                                                 "DELTA":  1,
-                                                                 "ECHO":  4,
-                                                                 "KILO":  1,
-                                                                 "LIMA":  4,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  0
+                                                                 "DELTA":  3,
+                                                                 "ECHO":  2,
+                                                                 "KILO":  2,
+                                                                 "LIMA":  0,
+                                                                 "OSCAR":  0,
+                                                                 "TANGO":  3
                                                              },
                                                     "winners":  [
-                                                                    "OSCAR"
+                                                                    "ALPHA",
+                                                                    "BRAVO",
+                                                                    "DELTA",
+                                                                    "TANGO"
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-08-02",
-                                                    "matches":  23,
+                                                    "date":  "2026-09-30",
+                                                    "matches":  30,
+                                                    "wins":  {
+                                                                 "ALPHA":  5,
+                                                                 "BRAVO":  5,
+                                                                 "DELTA":  5,
+                                                                 "ECHO":  5,
+                                                                 "KILO":  0,
+                                                                 "LIMA":  4,
+                                                                 "OSCAR":  2,
+                                                                 "TANGO":  4
+                                                             },
+                                                    "winners":  [
+                                                                    "ALPHA",
+                                                                    "BRAVO",
+                                                                    "DELTA",
+                                                                    "ECHO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-09-23",
+                                                    "matches":  21,
+                                                    "wins":  {
+                                                                 "ALPHA":  1,
+                                                                 "BRAVO":  0,
+                                                                 "DELTA":  4,
+                                                                 "ECHO":  5,
+                                                                 "KILO":  2,
+                                                                 "LIMA":  5,
+                                                                 "OSCAR":  3,
+                                                                 "TANGO":  1
+                                                             },
+                                                    "winners":  [
+                                                                    "ECHO",
+                                                                    "LIMA"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-09-12",
+                                                    "matches":  18,
+                                                    "wins":  {
+                                                                 "ALPHA":  0,
+                                                                 "BRAVO":  3,
+                                                                 "DELTA":  1,
+                                                                 "ECHO":  2,
+                                                                 "KILO":  3,
+                                                                 "LIMA":  1,
+                                                                 "OSCAR":  3,
+                                                                 "TANGO":  5
+                                                             },
+                                                    "winners":  [
+                                                                    "TANGO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-09-02",
+                                                    "matches":  21,
+                                                    "wins":  {
+                                                                 "ALPHA":  1,
+                                                                 "BRAVO":  2,
+                                                                 "DELTA":  2,
+                                                                 "ECHO":  3,
+                                                                 "KILO":  5,
+                                                                 "LIMA":  2,
+                                                                 "OSCAR":  1,
+                                                                 "TANGO":  5
+                                                             },
+                                                    "winners":  [
+                                                                    "KILO",
+                                                                    "TANGO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-08-18",
+                                                    "matches":  26,
                                                     "wins":  {
                                                                  "ALPHA":  4,
-                                                                 "BRAVO":  3,
-                                                                 "DELTA":  2,
-                                                                 "ECHO":  1,
-                                                                 "KILO":  1,
-                                                                 "LIMA":  5,
+                                                                 "BRAVO":  2,
+                                                                 "DELTA":  5,
+                                                                 "ECHO":  4,
+                                                                 "KILO":  2,
+                                                                 "LIMA":  2,
                                                                  "OSCAR":  5,
                                                                  "TANGO":  2
                                                              },
                                                     "winners":  [
-                                                                    "LIMA",
+                                                                    "DELTA",
                                                                     "OSCAR"
                                                                 ]
                                                 },
                                                 {
-                                                    "date":  "2026-07-18",
-                                                    "matches":  18,
-                                                    "wins":  {
-                                                                 "ALPHA":  1,
-                                                                 "BRAVO":  4,
-                                                                 "DELTA":  0,
-                                                                 "ECHO":  3,
-                                                                 "KILO":  1,
-                                                                 "LIMA":  0,
-                                                                 "OSCAR":  5,
-                                                                 "TANGO":  4
-                                                             },
-                                                    "winners":  [
-                                                                    "OSCAR"
-                                                                ]
-                                                },
-                                                {
-                                                    "date":  "2026-07-08",
-                                                    "matches":  15,
+                                                    "date":  "2026-08-04",
+                                                    "matches":  20,
                                                     "wins":  {
                                                                  "ALPHA":  5,
                                                                  "BRAVO":  3,
                                                                  "DELTA":  1,
-                                                                 "ECHO":  1,
-                                                                 "KILO":  0,
+                                                                 "ECHO":  4,
+                                                                 "KILO":  4,
                                                                  "LIMA":  0,
-                                                                 "OSCAR":  4,
-                                                                 "TANGO":  1
+                                                                 "OSCAR":  3,
+                                                                 "TANGO":  0
                                                              },
                                                     "winners":  [
                                                                     "ALPHA"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-07-28",
+                                                    "matches":  13,
+                                                    "wins":  {
+                                                                 "ALPHA":  1,
+                                                                 "BRAVO":  2,
+                                                                 "DELTA":  1,
+                                                                 "ECHO":  4,
+                                                                 "KILO":  1,
+                                                                 "LIMA":  1,
+                                                                 "OSCAR":  2,
+                                                                 "TANGO":  1
+                                                             },
+                                                    "winners":  [
+                                                                    "ECHO"
+                                                                ]
+                                                },
+                                                {
+                                                    "date":  "2026-07-18",
+                                                    "matches":  20,
+                                                    "wins":  {
+                                                                 "ALPHA":  3,
+                                                                 "BRAVO":  3,
+                                                                 "DELTA":  0,
+                                                                 "ECHO":  2,
+                                                                 "KILO":  4,
+                                                                 "LIMA":  3,
+                                                                 "OSCAR":  0,
+                                                                 "TANGO":  5
+                                                             },
+                                                    "winners":  [
+                                                                    "TANGO"
                                                                 ]
                                                 }
                                             ],
