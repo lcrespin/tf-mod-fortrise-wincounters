@@ -24,27 +24,20 @@ namespace TFModFortRiseWinCounters
     private const float Line = 9f;
     private const float AvatarSize = 25f;
     private const float HeaderHeight = 13f;
-    /// <summary>Largeur maximale d'une colonne de joueur : a 2 ou 3, elles restent groupees au centre.</summary>
-    private const float MaxSlot = 84f;
-    /// <summary>En dessous, plus de pictos et un cadre fin (7 et 8 joueurs).</summary>
-    private const float WideSlot = 50f;
     /// <summary>Vitesse du bandeau, en pixels par image (30 par seconde).</summary>
     private const float TickerSpeed = 0.5f;
     /// <summary>La colonne des libelles des pages en tableau.</summary>
     private const float LabelWidth = 56f;
 
-    /// <summary>Largeur de colonne a partir de laquelle SAISON et TOTAL tiennent cote a cote.</summary>
-    private const float SideBySide = 72f;
-
-    private static readonly Color Panel = new Color(22, 17, 34);
     private static readonly Color Frame = new Color(120, 100, 160);
     private static readonly Color GoldDark = new Color(150, 100, 30);
     private static readonly Color Stone = new Color(92, 90, 100);
     private static readonly Color StoneDark = new Color(50, 48, 58);
     private static readonly Color Ruby = new Color(200, 20, 30);
-    private static readonly Color LeadBg = new Color(52, 40, 30);
-    private static readonly Color ColumnBg = new Color(30, 24, 44);
     private static readonly Color Musing = new Color(190, 170, 230);
+    private static readonly Color Backdrop = Color.Black * 0.55f;
+    private static readonly Color Inside = new Color(17, 17, 17);
+    private static readonly Color PortraitEdge = new Color(110, 90, 80);
     private static readonly Color Dim = new Color(166, 157, 189);
     private static readonly Color Column = Color.White * 0.05f;
     private static readonly Color Leader = new Color(230, 180, 40) * 0.2f;
@@ -123,8 +116,10 @@ namespace TFModFortRiseWinCounters
       if (view.Pages.Count == 0)
         return;
 
-      Draw.Rect(area.X, area.Y, area.Width, area.Height, Panel);
-      Draw.HollowRect(area.X, area.Y, area.Width, area.Height, Gold);
+      // Pas de panneau : les cadres du jeu sont masques, on garde son voile sur le niveau.
+      // Les pages en tableau ont un fond noir leger pour rester lisibles.
+      if (Current != TowerStatsView.PageKind.Tonight)
+        Draw.Rect(area.X, area.Y + HeaderHeight, area.Width, area.Height - HeaderHeight - TowerStatsSprites.BarHeight - 3f, Backdrop);
 
       (string title, string subtitle, string help) = Texts();
       float left = area.X + 5f;
@@ -242,7 +237,8 @@ namespace TFModFortRiseWinCounters
         return false;
 
       // Le bandeau entre par la droite puis boucle, une copie suivant l'autre.
-      float x = right - tickerOffset % (tickerLength + (right - left)) ;
+      // Arrondi au pixel : sinon les lettres tombent entre deux pixels et tremblent.
+      float x = (float)Math.Round(right - tickerOffset % (tickerLength + (right - left)));
       for (int copy = 0; copy < 2 && x < right; copy++)
       {
         foreach (Piece p in pieces)
@@ -294,41 +290,58 @@ namespace TFModFortRiseWinCounters
 
     // ------------------------------------------------------------------ CE SOIR
 
+    /// <summary>
+    /// CE SOIR, une colonne par joueur dans les cadres de l'ecran de resultats du jeu :
+    /// - 2 a 4 joueurs : cadre entier, grand portrait, score du soir sur la gemme ;
+    /// - 5 et 6 : cadre retreci, petit portrait ;
+    /// - 7 et 8 : cadre simple, sans gemme ni picto.
+    /// </summary>
     private void RenderTonight(Box body)
     {
       List<TowerStatsView.PlayerView> players = view.Players;
-      float slot = Math.Min(MaxSlot, body.Width / players.Count);
-      float x0 = body.X + (body.Width - slot * players.Count) / 2f;
-      bool wide = slot >= WideSlot;
+      int n = players.Count;
+      bool real = n <= 6, big = n <= 4;
+      float slot = Math.Min(TowerStatsSprites.FrameWidth + 4f, body.Width / n);
+      int frameWidth = real ? (int)Math.Min(TowerStatsSprites.FrameWidth, slot - 2f) : (int)slot - 1;
+      float x0 = body.X + (body.Width - slot * n) / 2f;
+      float top = body.Y + 9f, bottom = body.Bottom;
+      int frameHeight = (int)(bottom - top);
 
-      for (int i = 0; i < players.Count; i++)
+      for (int i = 0; i < n; i++)
       {
         TowerStatsView.PlayerView p = players[i];
-        float x = x0 + i * slot;
-        float cx = x + slot / 2f;
-        Color color = avatars.ColorOf(p.Name);
+        float cx = x0 + slot * (i + 0.5f);
+        float fx = (float)Math.Round(cx - frameWidth / 2f);
+        bool framed = real && TowerStatsSprites.GameFrame(fx, top, frameWidth, frameHeight, p.LeadsTonight);
+        if (!framed)
+          ColumnFrame(fx, top, frameWidth, frameHeight, p.LeadsTonight);
 
-        // Le cadre, comme sur l'ecran de resultats du jeu : or pour le meneur, pierre sinon.
-        float top = body.Y + 9f;
-        ColumnFrame(x + (wide ? 1f : 0f), top, slot - (wide ? 2f : 1f), body.Bottom - top, p.LeadsTonight, wide);
-        avatars.DrawGem(p.Name, cx, top + 1f);
-        avatars.DrawPortrait(p.Name, cx, top + 25f, p.LeadsTonight);
-        if (p.LeadsTonight)
-          TowerStatsSprites.Centered(TowerStatsSprites.Crown, cx, top + 12f);
+        // La gemme sur le haut du cadre, et le score du soir dessus, comme dans le jeu.
+        if (framed)
+          avatars.DrawGem(p.Name, cx, top - 3f);
 
-        float y = top + 43f;
-        Center(Prepare(p.Name, slot - 4f), cx, y, color);
-        y += 11f;
-        Center("SOIR", cx, y, Dim);
-        y += 14f;
-        Big(p.Tonight.ToString(), cx, y, p.LeadsTonight ? Gold : Color.White, 3f);
-        y += 15f;
+        float portrait = big ? 50f : 25f;
+        float py = top + (framed ? 12f : 4f);
+        if (big)
+          Draw.Rect(cx - 26f, py - 1f, 52f, 52f, p.LeadsTonight ? Gold : PortraitEdge);
+        avatars.DrawPortrait(p.Name, cx, py + portrait / 2f, p.LeadsTonight, portrait);
+        if (framed)
+          Center(p.Tonight.ToString(), cx, top - 3f, Color.White);
 
-        // Saison et total cote a cote si la colonne est assez large, sinon l'un sous l'autre.
-        if (view.HasSeason && view.HasTotal && slot >= SideBySide)
+        float inner = frameWidth - (framed ? 12f : 4f);
+        float y = py + portrait + 5f;
+        Center(Prepare(p.Name, inner + 4f), cx, y, avatars.ColorOf(p.Name));
+        y += 8f;
+
+        if (!framed)
         {
-          Cumul("SAISON", p.Season, p.LeadsSeason, cx - slot / 4f + 1f, y);
-          y = Cumul("TOTAL", p.Total, p.LeadsTotal, cx + slot / 4f - 1f, y);
+          // Pas de gemme : le soir en gros dans la colonne.
+          y = Cumul("SOIR", p.Tonight, p.LeadsTonight, cx, y);
+        }
+        if (big && view.HasSeason && view.HasTotal)
+        {
+          Cumul("SAISON", p.Season, p.LeadsSeason, cx - inner / 4f - 1f, y);
+          y = Cumul("TOTAL", p.Total, p.LeadsTotal, cx + inner / 4f + 1f, y);
         }
         else
         {
@@ -337,19 +350,16 @@ namespace TFModFortRiseWinCounters
           if (view.HasTotal)
             y = Cumul("TOTAL", p.Total, p.LeadsTotal, cx, y);
         }
+        y += 3f;
 
-        if (p.Titles.Count > 0)
-          HLine(x + 5f, y, slot - 10f, p.LeadsTonight ? GoldDark : StoneDark);
-        y += 7f;
-
-        // Un titre entier ou rien : le dernier saute s'il ne tient pas en hauteur.
-        float inner = slot - (wide ? 8f : 4f);
+        // Un titre entier ou rien : le dernier saute s'il ne tient pas avant le bas effrite.
+        float floor = bottom - (framed ? 14f : 3f);
         foreach (TowerStatsView.TitleView title in p.Titles)
         {
-          Subtexture icon = wide ? TowerStatsSprites.Award(ForFont(title.Title)) : null;
+          Subtexture icon = framed ? TowerStatsSprites.Award(ForFont(title.Title)) : null;
           List<string> lines = Wrap(title.Text, inner);
-          float need = (icon != null ? 16f : 0f) + lines.Count * Line + Line / 2f;
-          if (y + need > body.Bottom - 2f)
+          float need = (icon != null ? 16f : 0f) + lines.Count * (Line - 1f) + Line / 2f;
+          if (y + need > floor)
             break;
           if (icon != null)
           {
@@ -367,25 +377,14 @@ namespace TFModFortRiseWinCounters
       }
     }
 
-    /// <summary>Cadre d'une colonne : trois liseres (ou un seul a 7-8 joueurs), rubis aux coins.</summary>
-    private static void ColumnFrame(float x, float y, float w, float h, bool gold, bool thick)
+    /// <summary>Cadre simple (7 et 8 joueurs) : deux liseres or ou pierre, rubis aux coins.</summary>
+    private static void ColumnFrame(float x, float y, float w, float h, bool gold)
     {
-      Color light = gold ? Gold : Stone, dark = gold ? GoldDark : StoneDark;
-      if (thick)
-      {
-        Draw.Rect(x, y, w, h, dark);
-        Draw.Rect(x + 1f, y + 1f, w - 2f, h - 2f, light);
-        Draw.Rect(x + 2f, y + 2f, w - 4f, h - 4f, dark);
-        Draw.Rect(x + 3f, y + 3f, w - 6f, h - 6f, gold ? LeadBg : ColumnBg);
-        foreach (float px in new[] { x + 1f, x + w - 3f })
-          foreach (float py in new[] { y + 1f, y + h - 3f })
-            Draw.Rect(px, py, 2f, 2f, Ruby);
-        return;
-      }
-      Draw.Rect(x, y, w, h, light);
-      Draw.Rect(x + 1f, y + 1f, w - 2f, h - 2f, gold ? LeadBg : ColumnBg);
-      foreach (float px in new[] { x, x + w - 2f })
-        foreach (float py in new[] { y, y + h - 2f })
+      Draw.Rect(x, y, w, h, gold ? GoldDark : StoneDark);
+      Draw.Rect(x + 1f, y + 1f, w - 2f, h - 2f, gold ? Gold : Stone);
+      Draw.Rect(x + 2f, y + 2f, w - 4f, h - 4f, Inside);
+      foreach (float px in new[] { x + 1f, x + w - 3f })
+        foreach (float py in new[] { y + 1f, y + h - 3f })
           Draw.Rect(px, py, 2f, 2f, Ruby);
     }
 

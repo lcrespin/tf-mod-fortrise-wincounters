@@ -67,6 +67,53 @@ namespace TFModFortRiseWinCounters
       Centered(texture, x, y, rotation, Color.White * alpha);
     }
 
+    // ------------------------------------------------------------------ cadres des resultats
+
+    /// <summary>Largeur des cadres de l'ecran de resultats du jeu (versusResults/bg et winnerbg).</summary>
+    public const int FrameWidth = 74;
+    private const int FrameTop = 120, FrameSlice = 10, FrameBottom = 80;
+    private static readonly Dictionary<(bool, int, int, int, int), Subtexture> frameParts = new();
+
+    private static Subtexture FramePart(bool gold, int x, int y, int w, int h)
+    {
+      var key = (gold, x, y, w, h);
+      if (frameParts.TryGetValue(key, out Subtexture part))
+        return part;
+      Subtexture frame = Get(TFGame.MenuAtlas, gold ? "versusResults/winnerbg" : "versusResults/bg");
+      part = frame == null ? null : new Subtexture(frame, x, y, w, h);
+      frameParts[key] = part;
+      return part;
+    }
+
+    /// <summary>
+    /// Le cadre de colonne du jeu, mur de pierre ou mur dore, de largeur w (74 au plus) et
+    /// de hauteur h : plus haut, une tranche de mur sans rubis est repetee ; plus etroit, le
+    /// milieu est retire et les deux murs gardes. Faux si l'image manque.
+    /// </summary>
+    public static bool GameFrame(float x, float y, int w, int h, bool gold)
+    {
+      if (FramePart(gold, 0, 0, 1, 1) == null)
+        return false;
+      w = Math.Min(w, FrameWidth);
+      int left = w / 2, right = w - left;
+      int x0 = (int)Math.Round(x), y0 = (int)Math.Round(y);
+      FrameColumn(gold, x0, y0, 0, left, h);
+      FrameColumn(gold, x0 + left, y0, FrameWidth - right, right, h);
+      return true;
+    }
+
+    private static void FrameColumn(bool gold, int x, int y, int sx, int sw, int h)
+    {
+      int upper = Math.Max(0, h - FrameBottom);
+      int head = Math.Min(upper, FrameTop);
+      if (head > 0)
+        Draw.Texture(FramePart(gold, sx, 0, sw, head), new Vector2(x, y), Color.White);
+      for (int done = head; done < upper; done += FrameSlice)
+        Draw.Texture(FramePart(gold, sx, FrameTop, sw, Math.Min(FrameSlice, upper - done)), new Vector2(x, y + done), Color.White);
+      int foot = Math.Min(h, FrameBottom);
+      Draw.Texture(FramePart(gold, sx, FrameTop + FrameBottom - foot, sw, foot), new Vector2(x, y + upper), Color.White);
+    }
+
     // ------------------------------------------------------------------ barre de pierre
 
     private const int BarTop = 12;

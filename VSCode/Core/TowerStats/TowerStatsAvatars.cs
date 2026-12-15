@@ -200,10 +200,10 @@ namespace TFModFortRiseWinCounters
     }
 
     /// <summary>Portrait de victoire (meneur) ou de defaite, reduit de moitie, centre en (x, y).</summary>
-    public void DrawPortrait(string name, float x, float y, bool leads)
+    public void DrawPortrait(string name, float x, float y, bool leads, float size = 25f)
     {
       byName.TryGetValue(name ?? "", out Avatar avatar);
-      Draw(leads ? avatar?.Win ?? avatar?.Full : avatar?.Lose ?? avatar?.Full, avatar, name, x, y, 25f);
+      Draw(leads ? avatar?.Win ?? avatar?.Full : avatar?.Lose ?? avatar?.Full, avatar, name, x, y, size);
     }
 
     /// <summary>La gemme de l'archer, taille reelle, centree en (x, y) ; rien si inconnue.</summary>

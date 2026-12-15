@@ -129,7 +129,8 @@ namespace TFModFortRiseWinCounters
         // Tout ce que la camera montre, bandes de WiderSet comprises.
         Rectangle view = TowerStatsEndScreen.VisibleRect(Scene);
         Draw.Rect(view.X, view.Y, view.Width, view.Height, new Color(28, 20, 44));
-        Draw.TextCentered(TFGame.Font, "APERCU TOWERSTATS (F9)", new Vector2(view.Center.X, view.Y + 6f), Color.Gray * 0.6f);
+        // Le panneau est transparent : l'etiquette va dans le coin bas gauche, hors du titre.
+        Draw.TextCentered(TFGame.Font, "APERCU F9", new Vector2(view.X + 22f, view.Bottom - 6f), Color.Gray * 0.6f);
       }
     }
 
