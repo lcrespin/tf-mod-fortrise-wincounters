@@ -27,7 +27,7 @@ namespace TFModFortRiseWinCounters
     /// La zone du panneau, en pixels de l'ecran (320 x 240). A ajuster apres mesure
     /// en jeu : elle doit couvrir les cadres sans cacher les invites de boutons.
     /// </summary>
-    public static Rectangle Area = new Rectangle(2, 14, 316, 200);
+    public static Rectangle Area = new Rectangle(2, 2, 316, 236);
 
     /// <summary>
     /// <see cref="Area"/> en coordonnees de la scene, centree sur ce que la camera montre.

@@ -28,6 +28,11 @@ namespace TFModFortRiseWinCounters
     {
       public Subtexture Full;
       public Subtexture Face;
+      /// <summary>Portraits de victoire et de defaite (les memes si le mod Archer en impose un).</summary>
+      public Subtexture Win;
+      public Subtexture Lose;
+      /// <summary>La gemme de l'archer, une image de 20 x 20.</summary>
+      public Subtexture Gem;
       public Color Color = Color.Gray;
     }
 
@@ -54,6 +59,16 @@ namespace TFModFortRiseWinCounters
             avatar.Full = new Subtexture(portrait.Texture, portrait.ClipRect);
           else
             avatar.Full = ArcherPortrait(TFGame.Characters[playerIndex], TFGame.AltSelect[playerIndex]);
+          SetWinLose(avatar, TFGame.Characters[playerIndex], TFGame.AltSelect[playerIndex], portrait);
+
+          try
+          {
+            var gem = dyn.Get<Sprite<string>>("gem");
+            if (gem != null && gem.Texture != null)
+              avatar.Gem = new Subtexture(gem.Texture, gem.ClipRect);
+          }
+          catch (Exception) { }
+          avatar.Gem ??= GemOf(TFGame.Characters[playerIndex]);
 
           avatar.Face = FaceOf(avatar.Full);
           avatars.byName[name] = avatar;
@@ -77,6 +92,8 @@ namespace TFModFortRiseWinCounters
         int count = Math.Max(1, ArcherData.Archers?.Length ?? 1);
         int character = index % count;
         var avatar = new Avatar { Full = ArcherPortrait(character, ArcherData.ArcherTypes.Normal) };
+        SetWinLose(avatar, character, ArcherData.ArcherTypes.Normal, null);
+        avatar.Gem = GemOf(character);
         try { avatar.Color = ArcherData.Get(character, ArcherData.ArcherTypes.Normal).ColorA; }
         catch (Exception) { }
         avatar.Face = FaceOf(avatar.Full);
@@ -85,6 +102,42 @@ namespace TFModFortRiseWinCounters
         index++;
       }
       return avatars;
+    }
+
+    /// <summary>
+    /// Victoire et defaite de l'archer. Si le cadre du jeu montre une autre image (le mod
+    /// Archer avec une image de profil), on garde celle-la pour les deux.
+    /// </summary>
+    private static void SetWinLose(Avatar avatar, int character, ArcherData.ArcherTypes type, Image shown)
+    {
+      try
+      {
+        ArcherData data = ArcherData.Get(character, type);
+        avatar.Win = data.Portraits.Win;
+        avatar.Lose = data.Portraits.Lose;
+        if (shown?.Texture != null && !Same(shown, avatar.Win) && !Same(shown, avatar.Lose))
+          avatar.Win = avatar.Lose = avatar.Full;
+      }
+      catch (Exception) { }
+      avatar.Win ??= avatar.Full;
+      avatar.Lose ??= avatar.Full;
+    }
+
+    private static bool Same(Image image, Subtexture texture) =>
+        texture != null && image.Texture == texture.Texture && image.ClipRect == texture.Rect;
+
+    /// <summary>La gemme du menu des archers de base (portraits/gem0 a gem8), premiere image.</summary>
+    private static Subtexture GemOf(int character)
+    {
+      try
+      {
+        Subtexture sheet = TFGame.MenuAtlas["portraits/gem" + character];
+        return sheet == null ? null : new Subtexture(sheet, 0, 0, 20, 20);
+      }
+      catch (Exception)
+      {
+        return null;
+      }
     }
 
     private static Subtexture ArcherPortrait(int character, ArcherData.ArcherTypes type)
@@ -150,6 +203,21 @@ namespace TFModFortRiseWinCounters
     {
       byName.TryGetValue(name ?? "", out Avatar avatar);
       Draw(avatar?.Full, avatar, name, x, y, 25f);
+    }
+
+    /// <summary>Portrait de victoire (meneur) ou de defaite, reduit de moitie, centre en (x, y).</summary>
+    public void DrawPortrait(string name, float x, float y, bool leads)
+    {
+      byName.TryGetValue(name ?? "", out Avatar avatar);
+      Draw(leads ? avatar?.Win ?? avatar?.Full : avatar?.Lose ?? avatar?.Full, avatar, name, x, y, 25f);
+    }
+
+    /// <summary>La gemme de l'archer, taille reelle, centree en (x, y) ; rien si inconnue.</summary>
+    public void DrawGem(string name, float x, float y)
+    {
+      if (!byName.TryGetValue(name ?? "", out Avatar avatar) || avatar.Gem == null)
+        return;
+      Monocle.Draw.Texture(avatar.Gem, new Vector2((float)Math.Round(x - avatar.Gem.Width / 2f), (float)Math.Round(y - avatar.Gem.Height / 2f)), Color.White);
     }
 
     /// <summary>Le visage seul, reduit de moitie, centre en (x, y). Taille : 10 pixels.</summary>

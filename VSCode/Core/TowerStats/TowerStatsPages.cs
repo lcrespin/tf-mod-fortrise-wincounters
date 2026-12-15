@@ -24,15 +24,27 @@ namespace TFModFortRiseWinCounters
     private const float Line = 9f;
     private const float AvatarSize = 25f;
     private const float HeaderHeight = 13f;
-    private const float HelpHeight = 9f;
+    /// <summary>Largeur maximale d'une colonne de joueur : a 2 ou 3, elles restent groupees au centre.</summary>
+    private const float MaxSlot = 84f;
+    /// <summary>En dessous, plus de pictos et un cadre fin (7 et 8 joueurs).</summary>
+    private const float WideSlot = 50f;
+    /// <summary>Vitesse du bandeau, en pixels par image (30 par seconde).</summary>
+    private const float TickerSpeed = 0.5f;
     /// <summary>La colonne des libelles des pages en tableau.</summary>
     private const float LabelWidth = 56f;
 
     /// <summary>Largeur de colonne a partir de laquelle SAISON et TOTAL tiennent cote a cote.</summary>
     private const float SideBySide = 72f;
 
-    private static readonly Color Panel = new Color(16, 12, 30) * 0.94f;
+    private static readonly Color Panel = new Color(22, 17, 34);
     private static readonly Color Frame = new Color(120, 100, 160);
+    private static readonly Color GoldDark = new Color(150, 100, 30);
+    private static readonly Color Stone = new Color(92, 90, 100);
+    private static readonly Color StoneDark = new Color(50, 48, 58);
+    private static readonly Color Ruby = new Color(200, 20, 30);
+    private static readonly Color LeadBg = new Color(52, 40, 30);
+    private static readonly Color ColumnBg = new Color(30, 24, 44);
+    private static readonly Color Musing = new Color(190, 170, 230);
     private static readonly Color Dim = new Color(166, 157, 189);
     private static readonly Color Column = Color.White * 0.05f;
     private static readonly Color Leader = new Color(230, 180, 40) * 0.2f;
@@ -46,6 +58,7 @@ namespace TFModFortRiseWinCounters
     private int period;
     private int scroll;
     private int maxScroll;
+    private float tickerOffset;
 
     public TowerStatsPages(TowerStatsView view, TowerStatsAvatars avatars)
     {
@@ -61,6 +74,7 @@ namespace TFModFortRiseWinCounters
     {
       if (view.Pages.Count == 0)
         return;
+      tickerOffset += TickerSpeed;
 
       if (MenuInput.Right && page < view.Pages.Count - 1)
         Go(page + 1);
@@ -110,7 +124,7 @@ namespace TFModFortRiseWinCounters
         return;
 
       Draw.Rect(area.X, area.Y, area.Width, area.Height, Panel);
-      Draw.HollowRect(area.X, area.Y, area.Width, area.Height, Frame);
+      Draw.HollowRect(area.X, area.Y, area.Width, area.Height, Gold);
 
       (string title, string subtitle, string help) = Texts();
       float left = area.X + 5f;
@@ -118,12 +132,23 @@ namespace TFModFortRiseWinCounters
       float y = area.Y + 7f;
       string pager = $"{page + 1}/{view.Pages.Count}";
       title = ForFont(title);
-      Left(title, left, y, Gold);
+      TowerStatsSprites.Centered(TowerStatsSprites.Crown, left + 5f, y);
+      float titleLeft = left + 12f;
+      Left(title, titleLeft, y, Gold);
+      float afterTitle = titleLeft + Width(title) + 4f;
+      if (UpDown())
+      {
+        // Haut / bas possible ici : deux petites fleches a cote du titre.
+        TowerStatsSprites.Outlined(TowerStatsSprites.Arrow, afterTitle + 5f, y, MathHelper.PiOver2);
+        TowerStatsSprites.Outlined(TowerStatsSprites.Arrow, afterTitle + 15f, y, -MathHelper.PiOver2);
+        afterTitle += 22f;
+      }
       Right(pager, right, y, Dim);
-      Right(Prepare(subtitle, right - left - Width(title) - Width(pager) - 20f), right - Width(pager) - 10f, y, Color.White);
+      Right(Prepare(subtitle, right - afterTitle - Width(pager) - 14f), right - Width(pager) - 10f, y, Color.White);
 
-      var body = new Box(area.X + 2f, area.Y + HeaderHeight, area.Width - 4f, area.Height - HeaderHeight - HelpHeight - 1f);
-      Right(ForFont(help), right, area.Bottom - 5f, Dim);
+      float barTop = area.Bottom - TowerStatsSprites.BarHeight - 2f;
+      var body = new Box(area.X + 2f, area.Y + HeaderHeight, area.Width - 4f, barTop - area.Y - HeaderHeight - 2f);
+      Footer(area, barTop, help);
 
       switch (Current)
       {
@@ -134,12 +159,129 @@ namespace TFModFortRiseWinCounters
       }
     }
 
+    private bool UpDown() =>
+        (Current == TowerStatsView.PageKind.Rankings && view.Periods.Count > 1)
+        || (Current == TowerStatsView.PageKind.History && maxScroll > 0);
+
+    // ------------------------------------------------------------------ barre du bas
+
+    /// <summary>La barre de pierre : fleche gauche, bandeau (ou aide), fleche droite.</summary>
+    private void Footer(Rectangle area, float top, string help)
+    {
+      float left = area.X + 3f, right = area.Right - 3f, cy = top + TowerStatsSprites.BarHeight / 2f;
+      TowerStatsSprites.StoneBar(left, right, top);
+      TowerStatsSprites.Outlined(TowerStatsSprites.Arrow, left + 9f, cy, 0f, page > 0 ? 1f : 0.3f);
+      TowerStatsSprites.Outlined(TowerStatsSprites.Arrow, right - 9f, cy, MathHelper.Pi, page < view.Pages.Count - 1 ? 1f : 0.3f);
+
+      if (Ticker(left + 19f, right - 19f, cy))
+        return;
+      Center(ForFont(help), (left + right) / 2f, cy, Color.White);
+    }
+
+    private enum PieceKind { Text, Crown, Eye }
+
+    private struct Piece
+    {
+      public PieceKind Kind;
+      public string Text;
+      public Color Color;
+      public float Width;
+      /// <summary>Largeur de chaque lettre : le bandeau ne dessine que les lettres visibles.</summary>
+      public float[] Letters;
+    }
+
+    private List<Piece> pieces;
+    private float tickerLength;
+
+    /// <summary>Les phrases du serveur, mises en morceaux une fois pour toutes.</summary>
+    private void BuildTicker()
+    {
+      pieces = new List<Piece>();
+      void Add(string text, Color color, float gap)
+      {
+        text = ForFont(text);
+        if (text == "")
+          return;
+        var letters = new float[text.Length];
+        // La place de chaque lettre DANS le texte (espaces et approche compris) : la
+        // difference des largeurs de ce qui precede, pour garder l'espacement du jeu.
+        float before = 0f;
+        for (int i = 0; i < text.Length; i++)
+        {
+          float upTo = Width(text.Substring(0, i + 1));
+          letters[i] = upTo - before;
+          before = upTo;
+        }
+        pieces.Add(new Piece { Kind = PieceKind.Text, Text = text, Color = color, Letters = letters, Width = letters.Sum() + gap });
+      }
+
+      foreach (TowerStatsTickerItem item in view.Ticker)
+      {
+        if (item.Player != null)
+        {
+          Add(item.Player + " :", avatars.ColorOf(item.Player), 3f);
+          Add("\"" + item.Text + "\"", Color.White, 6f);
+        }
+        else
+        {
+          // Une phrase sans nom : la machine qui pense tout haut, avec son oeil.
+          pieces.Add(new Piece { Kind = PieceKind.Eye, Width = 13f });
+          Add(item.Text, Musing, 6f);
+        }
+        pieces.Add(new Piece { Kind = PieceKind.Crown, Width = 16f });
+      }
+      tickerLength = pieces.Sum(p => p.Width);
+    }
+
+    /// <summary>Fait defiler le bandeau entre left et right ; faux s'il n'y a rien a montrer.</summary>
+    private bool Ticker(float left, float right, float cy)
+    {
+      if (pieces == null)
+        BuildTicker();
+      if (tickerLength <= 0f)
+        return false;
+
+      // Le bandeau entre par la droite puis boucle, une copie suivant l'autre.
+      float x = right - tickerOffset % (tickerLength + (right - left)) ;
+      for (int copy = 0; copy < 2 && x < right; copy++)
+      {
+        foreach (Piece p in pieces)
+        {
+          if (x >= right)
+            break;
+          if (x + p.Width > left)
+            DrawPiece(p, x, cy, left, right);
+          x += p.Width;
+        }
+        x += right - left;
+      }
+      return true;
+    }
+
+    private static void DrawPiece(Piece p, float x, float cy, float left, float right)
+    {
+      if (p.Kind != PieceKind.Text)
+      {
+        float cx = x + (p.Kind == PieceKind.Crown ? 8f : 5f);
+        if (cx - 6f >= left && cx + 6f <= right)
+          TowerStatsSprites.Centered(p.Kind == PieceKind.Crown ? TowerStatsSprites.Crown : TowerStatsSprites.Eye, cx, cy);
+        return;
+      }
+      for (int i = 0; i < p.Text.Length; i++)
+      {
+        float w = p.Letters[i];
+        if (x >= left && x + w <= right && p.Text[i] != ' ')
+          Left(p.Text.Substring(i, 1), x, cy, p.Color);
+        x += w;
+      }
+    }
+
     private (string Title, string Subtitle, string Help) Texts()
     {
       switch (Current)
       {
         case TowerStatsView.PageKind.Tonight:
-          return ("CE SOIR", view.Subtitle, view.Pages.Count > 1 ? "GAUCHE / DROITE : PLUS DE STATS" : "");
+          return ("CE SOIR", view.Subtitle, view.Pages.Count > 1 ? "PLUS DE STATS" : "");
         case TowerStatsView.PageKind.Details:
           return ("DETAILS DU SOIR", view.Subtitle, "");
         case TowerStatsView.PageKind.Rankings:
@@ -155,24 +297,28 @@ namespace TFModFortRiseWinCounters
     private void RenderTonight(Box body)
     {
       List<TowerStatsView.PlayerView> players = view.Players;
-      float slot = body.Width / players.Count;
+      float slot = Math.Min(MaxSlot, body.Width / players.Count);
+      float x0 = body.X + (body.Width - slot * players.Count) / 2f;
+      bool wide = slot >= WideSlot;
 
       for (int i = 0; i < players.Count; i++)
       {
         TowerStatsView.PlayerView p = players[i];
-        float x = body.X + i * slot;
+        float x = x0 + i * slot;
         float cx = x + slot / 2f;
         Color color = avatars.ColorOf(p.Name);
 
-        Draw.Rect(x + 0.5f, body.Y, slot - 1f, body.Height, p.LeadsTonight ? Leader : Column);
-        Draw.Rect(x + 0.5f, body.Y, slot - 1f, 2f, color);
+        // Le cadre, comme sur l'ecran de resultats du jeu : or pour le meneur, pierre sinon.
+        float top = body.Y + 9f;
+        ColumnFrame(x + (wide ? 1f : 0f), top, slot - (wide ? 2f : 1f), body.Bottom - top, p.LeadsTonight, wide);
+        avatars.DrawGem(p.Name, cx, top + 1f);
+        avatars.DrawPortrait(p.Name, cx, top + 25f, p.LeadsTonight);
+        if (p.LeadsTonight)
+          TowerStatsSprites.Centered(TowerStatsSprites.Crown, cx, top + 12f);
 
-        float y = body.Y + 4f;
-        avatars.DrawFull(p.Name, cx, y + AvatarSize / 2f);
-        y += AvatarSize + 6f;
-        Center(Prepare(p.Name, slot), cx, y, color);
-
-        y += Line + 3f;
+        float y = top + 43f;
+        Center(Prepare(p.Name, slot - 4f), cx, y, color);
+        y += 11f;
         Center("SOIR", cx, y, Dim);
         y += 14f;
         Big(p.Tonight.ToString(), cx, y, p.LeadsTonight ? Gold : Color.White, 3f);
@@ -193,24 +339,54 @@ namespace TFModFortRiseWinCounters
         }
 
         if (p.Titles.Count > 0)
-          HLine(x + 4f, y, slot - 8f, Frame * 0.6f);
-        y += 6f;
+          HLine(x + 5f, y, slot - 10f, p.LeadsTonight ? GoldDark : StoneDark);
+        y += 7f;
 
         // Un titre entier ou rien : le dernier saute s'il ne tient pas en hauteur.
+        float inner = slot - (wide ? 8f : 4f);
         foreach (TowerStatsView.TitleView title in p.Titles)
         {
-          List<string> lines = Wrap(title.Text, slot - 1f);
-          if (y + lines.Count * Line + Line / 2f > body.Bottom)
+          Subtexture icon = wide ? TowerStatsSprites.Award(ForFont(title.Title)) : null;
+          List<string> lines = Wrap(title.Text, inner);
+          float need = (icon != null ? 16f : 0f) + lines.Count * Line + Line / 2f;
+          if (y + need > body.Bottom - 2f)
             break;
-          Center(TitleFor(title.Title, slot - 2f), cx, y, Gold);
+          if (icon != null)
+          {
+            TowerStatsSprites.Centered(icon, cx, y + 3f);
+            y += 16f;
+          }
+          Center(TitleFor(title.Title, inner + 2f), cx, y, Gold);
           foreach (string line in lines)
           {
-            y += Line;
+            y += Line - 1f;
             Center(line, cx, y, Color.White);
           }
-          y += Line + 3f;
+          y += Line + 2f;
         }
       }
+    }
+
+    /// <summary>Cadre d'une colonne : trois liseres (ou un seul a 7-8 joueurs), rubis aux coins.</summary>
+    private static void ColumnFrame(float x, float y, float w, float h, bool gold, bool thick)
+    {
+      Color light = gold ? Gold : Stone, dark = gold ? GoldDark : StoneDark;
+      if (thick)
+      {
+        Draw.Rect(x, y, w, h, dark);
+        Draw.Rect(x + 1f, y + 1f, w - 2f, h - 2f, light);
+        Draw.Rect(x + 2f, y + 2f, w - 4f, h - 4f, dark);
+        Draw.Rect(x + 3f, y + 3f, w - 6f, h - 6f, gold ? LeadBg : ColumnBg);
+        foreach (float px in new[] { x + 1f, x + w - 3f })
+          foreach (float py in new[] { y + 1f, y + h - 3f })
+            Draw.Rect(px, py, 2f, 2f, Ruby);
+        return;
+      }
+      Draw.Rect(x, y, w, h, light);
+      Draw.Rect(x + 1f, y + 1f, w - 2f, h - 2f, gold ? LeadBg : ColumnBg);
+      foreach (float px in new[] { x, x + w - 2f })
+        foreach (float py in new[] { y, y + h - 2f })
+          Draw.Rect(px, py, 2f, 2f, Ruby);
     }
 
     /// <summary>Un libelle et son nombre en gros dessous. Rend le bas.</summary>
@@ -251,7 +427,7 @@ namespace TFModFortRiseWinCounters
       {
         string name = view.Players[i].Name;
         float cx = body.X + LabelWidth + slot * (i + 0.5f);
-        avatars.DrawFull(name, cx, body.Y + 2f + AvatarSize / 2f);
+        avatars.DrawPortrait(name, cx, body.Y + 2f + AvatarSize / 2f, view.Players[i].LeadsTonight);
         Center(Prepare(name, slot), cx, body.Y + AvatarSize + 8f, avatars.ColorOf(name));
       }
       return body.Y + AvatarSize + 14f;
@@ -323,7 +499,7 @@ namespace TFModFortRiseWinCounters
       float slot = Math.Min(80f, body.Width / rows.Count);
       float x0 = body.X + (body.Width - slot * rows.Count) / 2f;
       float foot = body.Bottom - 32f;
-      float highest = foot - body.Y - AvatarSize - 16f;
+      float highest = foot - body.Y - AvatarSize - 22f;
       int best = Math.Max(1, rows[0].Wins);
 
       for (int i = 0; i < rows.Count; i++)
@@ -336,7 +512,9 @@ namespace TFModFortRiseWinCounters
         Draw.Rect(x0 + slot * i + 1f, top, slot - 2f, height, r.Rank <= 3 ? Medals[r.Rank - 1] * 0.85f : Step);
         Center(r.Rank.ToString(), cx, top + 7f, Color.White);
         Center(Prepare(r.Name, slot), cx, top - 5f, avatars.ColorOf(r.Name));
-        avatars.DrawFull(r.Name, cx, top - 11f - AvatarSize / 2f);
+        avatars.DrawPortrait(r.Name, cx, top - 11f - AvatarSize / 2f, r.Rank == 1);
+        if (r.Rank == 1)
+          TowerStatsSprites.Centered(TowerStatsSprites.Crown, cx, top - 11f - AvatarSize - 4f);
 
         Center(Width("VICTOIRES") <= slot - 2f ? "VICTOIRES" : "VICT.", cx, foot + 7f, Dim);
         Big(r.Wins.ToString(), cx, foot + 19f, r.Rank == 1 ? Gold : Color.White, 2f);
