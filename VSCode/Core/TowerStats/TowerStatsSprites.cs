@@ -71,7 +71,7 @@ namespace TFModFortRiseWinCounters
 
     /// <summary>Largeur des cadres de l'ecran de resultats du jeu (versusResults/bg et winnerbg).</summary>
     public const int FrameWidth = 74;
-    private const int FrameTop = 120, FrameSlice = 10, FrameBottom = 80;
+    private const int FrameCap = 14, FrameTop = 120, FrameSlice = 10, FrameBottom = 80;
     private static readonly Dictionary<(bool, int, int, int, int), Subtexture> frameParts = new();
 
     private static Subtexture FramePart(bool gold, int x, int y, int w, int h)
@@ -102,16 +102,70 @@ namespace TFModFortRiseWinCounters
       return true;
     }
 
+    /// <summary>
+    /// Une moitie de cadre : le chapiteau a rubis toujours entier, le bas effrite (raccourci
+    /// sur un pilier court), et entre les deux le mur, prolonge par une tranche repetee.
+    /// </summary>
     private static void FrameColumn(bool gold, int x, int y, int sx, int sw, int h)
     {
-      int upper = Math.Max(0, h - FrameBottom);
-      int head = Math.Min(upper, FrameTop);
-      if (head > 0)
-        Draw.Texture(FramePart(gold, sx, 0, sw, head), new Vector2(x, y), Color.White);
-      for (int done = head; done < upper; done += FrameSlice)
-        Draw.Texture(FramePart(gold, sx, FrameTop, sw, Math.Min(FrameSlice, upper - done)), new Vector2(x, y + done), Color.White);
-      int foot = Math.Min(h, FrameBottom);
-      Draw.Texture(FramePart(gold, sx, FrameTop + FrameBottom - foot, sw, foot), new Vector2(x, y + upper), Color.White);
+      int cap = Math.Min(FrameCap, h);
+      Draw.Texture(FramePart(gold, sx, 0, sw, cap), new Vector2(x, y), Color.White);
+      int foot = Math.Min(FrameBottom, (h - cap) * 2 / 3);
+      int wall = h - cap - foot;
+      int straight = Math.Min(wall, FrameTop - FrameCap);
+      if (straight > 0)
+        Draw.Texture(FramePart(gold, sx, FrameCap, sw, straight), new Vector2(x, y + cap), Color.White);
+      for (int done = straight; done < wall; done += FrameSlice)
+        Draw.Texture(FramePart(gold, sx, FrameTop, sw, Math.Min(FrameSlice, wall - done)), new Vector2(x, y + cap + done), Color.White);
+      if (foot > 0)
+        Draw.Texture(FramePart(gold, sx, FrameTop + FrameBottom - foot, sw, foot), new Vector2(x, y + cap + wall), Color.White);
+    }
+
+    // ------------------------------------------------------------------ panneau de pierre
+
+    private static readonly Dictionary<(string, int, int), Subtexture> panelParts = new();
+
+    /// <summary>Un morceau du panneau des menus du jeu (panel/...), recoupe a w x h et garde en cache.</summary>
+    private static Subtexture PanelPart(string name, int w, int h)
+    {
+      var key = (name, w, h);
+      if (panelParts.TryGetValue(key, out Subtexture part))
+        return part;
+      Subtexture whole = Get(TFGame.MenuAtlas, "panel/" + name);
+      part = whole == null ? null : w >= whole.Width && h >= whole.Height ? whole : new Subtexture(whole, 0, 0, Math.Min(w, whole.Width), Math.Min(h, whole.Height));
+      panelParts[key] = part;
+      return part;
+    }
+
+    /// <summary>
+    /// Le cadre de pierre aux rubis des menus du jeu (panel/topLeft... bottomRight), autour
+    /// d'un fond noir. Faux si une image manque.
+    /// </summary>
+    public static bool StonePanel(float x, float y, int w, int h, Color inside)
+    {
+      Subtexture tl = PanelPart("topLeft", 99, 99), tr = PanelPart("topRight", 99, 99), bl = PanelPart("bottomLeft", 99, 99), br = PanelPart("bottomRight", 99, 99);
+      Subtexture top = PanelPart("top", 99, 99), bottom = PanelPart("bottom", 99, 99), left = PanelPart("left", 99, 99), right = PanelPart("right", 99, 99);
+      if (tl == null || tr == null || bl == null || br == null || top == null || bottom == null || left == null || right == null)
+        return false;
+      int x0 = (int)Math.Round(x), y0 = (int)Math.Round(y), c = tl.Width;
+      Draw.Rect(x0 + 3, y0 + 3, w - 6, h - 6, inside);
+      for (int dx = c; dx < w - c; dx += top.Width)
+      {
+        int part = Math.Min(top.Width, w - c - dx);
+        Draw.Texture(PanelPart("top", part, top.Height), new Vector2(x0 + dx, y0), Color.White);
+        Draw.Texture(PanelPart("bottom", part, bottom.Height), new Vector2(x0 + dx, y0 + h - bottom.Height), Color.White);
+      }
+      for (int dy = c; dy < h - c; dy += left.Height)
+      {
+        int part = Math.Min(left.Height, h - c - dy);
+        Draw.Texture(PanelPart("left", left.Width, part), new Vector2(x0, y0 + dy), Color.White);
+        Draw.Texture(PanelPart("right", right.Width, part), new Vector2(x0 + w - right.Width, y0 + dy), Color.White);
+      }
+      Draw.Texture(tl, new Vector2(x0, y0), Color.White);
+      Draw.Texture(tr, new Vector2(x0 + w - tr.Width, y0), Color.White);
+      Draw.Texture(bl, new Vector2(x0, y0 + h - bl.Height), Color.White);
+      Draw.Texture(br, new Vector2(x0 + w - br.Width, y0 + h - br.Height), Color.White);
+      return true;
     }
 
     // ------------------------------------------------------------------ barre de pierre

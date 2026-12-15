@@ -41,7 +41,6 @@ namespace TFModFortRiseWinCounters
     private static readonly Color Dim = new Color(166, 157, 189);
     private static readonly Color Column = Color.White * 0.05f;
     private static readonly Color Leader = new Color(230, 180, 40) * 0.2f;
-    private static readonly Color Step = new Color(70, 58, 105);
     private static readonly Color[] Medals = { Gold, Silver, Bronze };
 
     private readonly TowerStatsView view;
@@ -117,10 +116,6 @@ namespace TFModFortRiseWinCounters
         return;
 
       // Pas de panneau : les cadres du jeu sont masques, on garde son voile sur le niveau.
-      // Les pages en tableau ont un fond noir leger pour rester lisibles.
-      if (Current != TowerStatsView.PageKind.Tonight)
-        Draw.Rect(area.X, area.Y + HeaderHeight, area.Width, area.Height - HeaderHeight - TowerStatsSprites.BarHeight - 3f, Backdrop);
-
       (string title, string subtitle, string help) = Texts();
       float left = area.X + 5f;
       float right = area.Right - 5f;
@@ -144,6 +139,15 @@ namespace TFModFortRiseWinCounters
       float barTop = area.Bottom - TowerStatsSprites.BarHeight - 2f;
       var body = new Box(area.X + 2f, area.Y + HeaderHeight, area.Width - 4f, barTop - area.Y - HeaderHeight - 2f);
       Footer(area, barTop, help);
+
+      // Les pages en tableau dans le cadre de pierre des menus du jeu (fond noir leger sinon).
+      if (Current == TowerStatsView.PageKind.Details || Current == TowerStatsView.PageKind.History)
+      {
+        if (TowerStatsSprites.StonePanel(body.X, body.Y, (int)body.Width, (int)body.Height, Inside))
+          body = new Box(body.X + 6f, body.Y + 5f, body.Width - 12f, body.Height - 10f);
+        else
+          Draw.Rect(body.X, body.Y, body.Width, body.Height, Backdrop);
+      }
 
       switch (Current)
       {
@@ -489,33 +493,46 @@ namespace TFModFortRiseWinCounters
 
     // ------------------------------------------------------------------ CLASSEMENTS
 
-    /// <summary>Une marche par joueur, du premier au dernier : le podium, sans oublier personne.</summary>
+    /// <summary>
+    /// Le podium : un pilier par joueur, du premier au dernier, taille dans les cadres du
+    /// jeu comme la page CE SOIR (or pour le premier, pierre aux rubis pour les autres ;
+    /// cadre simple a 7-8). Dans le pilier : la place, puis les victoires.
+    /// </summary>
     private void RenderRankings(Box body)
     {
-      const float lowest = 12f;
+      const float lowest = 52f;
       List<TowerStatsView.PeriodRow> rows = view.Periods[period].Rows;
-      float slot = Math.Min(80f, body.Width / rows.Count);
-      float x0 = body.X + (body.Width - slot * rows.Count) / 2f;
-      float foot = body.Bottom - 32f;
+      int n = rows.Count;
+      bool real = n <= 6;
+      float slot = Math.Min(TowerStatsSprites.FrameWidth + 4f, body.Width / n);
+      int pillarWidth = real ? (int)Math.Min(TowerStatsSprites.FrameWidth, slot - 2f) : (int)slot - 1;
+      float x0 = body.X + (body.Width - slot * n) / 2f;
+      float foot = body.Bottom;
       float highest = foot - body.Y - AvatarSize - 22f;
       int best = Math.Max(1, rows[0].Wins);
 
-      for (int i = 0; i < rows.Count; i++)
+      for (int i = 0; i < n; i++)
       {
         TowerStatsView.PeriodRow r = rows[i];
         float cx = x0 + slot * (i + 0.5f);
-        float height = (float)Math.Round(lowest + (highest - lowest) * r.Wins / best);
+        int height = (int)Math.Round(lowest + (highest - lowest) * r.Wins / best);
         float top = foot - height;
+        float px = (float)Math.Round(cx - pillarWidth / 2f);
+        bool first = r.Rank == 1;
+        if (!(real && TowerStatsSprites.GameFrame(px, top, pillarWidth, height, first)))
+          ColumnFrame(px, top, pillarWidth, height, first);
 
-        Draw.Rect(x0 + slot * i + 1f, top, slot - 2f, height, r.Rank <= 3 ? Medals[r.Rank - 1] * 0.85f : Step);
-        Center(r.Rank.ToString(), cx, top + 7f, Color.White);
+        // Dans le pilier : la place en couleur de medaille, puis les victoires.
+        Color medal = r.Rank <= 3 ? Medals[r.Rank - 1] : Dim;
+        Center(r.Rank == 1 ? "1ER" : r.Rank + "E", cx, top + 13f, medal);
+        Center(Width("VICTOIRES") <= pillarWidth - 10f ? "VICTOIRES" : "VICT.", cx, top + 24f, Dim);
+        Big(r.Wins.ToString(), cx, top + 36f, first ? Gold : Color.White, 2f);
+
+        // Au-dessus : le nom, le portrait, la couronne du premier.
         Center(Prepare(r.Name, slot), cx, top - 5f, avatars.ColorOf(r.Name));
-        avatars.DrawPortrait(r.Name, cx, top - 11f - AvatarSize / 2f, r.Rank == 1);
-        if (r.Rank == 1)
+        avatars.DrawPortrait(r.Name, cx, top - 11f - AvatarSize / 2f, first);
+        if (first)
           TowerStatsSprites.Centered(TowerStatsSprites.Crown, cx, top - 11f - AvatarSize - 4f);
-
-        Center(Width("VICTOIRES") <= slot - 2f ? "VICTOIRES" : "VICT.", cx, foot + 7f, Dim);
-        Big(r.Wins.ToString(), cx, foot + 19f, r.Rank == 1 ? Gold : Color.White, 2f);
       }
     }
 
