@@ -22,6 +22,8 @@ namespace TFModFortRiseWinCounters
     /// <summary>Les joueurs de la soiree, dans l'ordre de l'ecran de fin du jeu.</summary>
     public List<PlayerView> Players { get; } = new();
     public string Subtitle { get; private set; } = "";
+    /// <summary>Le bandeau : phrases non vides, dans l'ordre du serveur.</summary>
+    public List<TowerStatsTickerItem> Ticker { get; } = new();
     /// <summary>Faux si towerstats n'a pas envoye les stats du groupe.</summary>
     public bool HasSeason { get; private set; }
     public bool HasTotal { get; private set; }
@@ -122,6 +124,8 @@ namespace TFModFortRiseWinCounters
       TowerStatsEvening evening = data?.Evening;
       if (evening == null)
         return view;
+
+      view.Ticker.AddRange((data.Ticker ?? new()).Where(t => t != null && !string.IsNullOrWhiteSpace(t.Text)));
 
       List<string> places = (order ?? Enumerable.Empty<string>()).ToList();
       int Place(string name)

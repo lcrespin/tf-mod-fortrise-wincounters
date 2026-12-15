@@ -20,6 +20,7 @@ namespace TFModFortRiseWinCounters
     public int MatchNumber { get; set; }
     /// <summary>Les titres du soir par joueur ; null si le serveur ne les envoie pas encore.</summary>
     public Dictionary<string, List<TowerStatsTitle>> Titles { get; set; }
+    public List<TowerStatsTickerItem> Ticker { get; set; }
 
     private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
     {
@@ -46,6 +47,9 @@ namespace TFModFortRiseWinCounters
 
         if (response.Titles.HasValue && response.Titles.Value.ValueKind == JsonValueKind.Object)
           data.Titles = response.Titles.Value.Deserialize<Dictionary<string, List<TowerStatsTitle>>>(Options);
+
+        if (response.Ticker.HasValue && response.Ticker.Value.ValueKind == JsonValueKind.Array)
+          data.Ticker = response.Ticker.Value.Deserialize<List<TowerStatsTickerItem>>(Options);
 
         return data.Evening == null ? null : data;
       }
@@ -95,6 +99,13 @@ namespace TFModFortRiseWinCounters
     [JsonPropertyName("self")] public int Self { get; set; }
     /// <summary>Morts de ce joueur, par tueur.</summary>
     [JsonPropertyName("killBy")] public Dictionary<string, int> KillBy { get; set; } = new();
+  }
+
+  /// <summary>Une phrase du bandeau : <see cref="Player"/> vaut null pour une phrase sans nom.</summary>
+  public class TowerStatsTickerItem
+  {
+    [JsonPropertyName("player")] public string Player { get; set; }
+    [JsonPropertyName("text")] public string Text { get; set; }
   }
 
   /// <summary>Un titre pret a afficher : "BOURREAU" et "ERIC x41".</summary>

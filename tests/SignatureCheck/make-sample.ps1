@@ -63,6 +63,15 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
     $titles[$names[$i]] = @($pool[$i] | ForEach-Object { [ordered]@{ title = $_[0]; text = $_[1] } })
   }
 
+  # Le bandeau (bloc ticker) : une phrase par joueur, et une phrase sans nom glissee au milieu.
+  $quips = @("Tout en controle", "Encore trop bu", "Frais comme un gardon", "Dash 2 en 1 ?", "Rebranche la manette",
+    "Touriste professionnel", "Énergie de lundi matin", "Je me casse....")
+  $ticker = [System.Collections.ArrayList]::new()
+  for ($i = 0; $i -lt $names.Count; $i++) {
+    [void]$ticker.Add([ordered]@{ player = $names[$i]; text = $quips[$i] })
+    if ($i -eq 0) { [void]$ticker.Add([ordered]@{ player = $null; text = "Clair net précis mais quel connard" }) }
+  }
+
   # Le groupe : 2 saisons officielles, tous les temps (soirees d'avant la S1 comprises), historique.
   function New-Period([int]$evenings, [int]$perEvening) {
     $m = $evenings * $perEvening
@@ -108,6 +117,7 @@ function New-Response([string[]]$names, [int]$matches, [int]$historyLength) {
       seasons = @($s2, $s1); all_time = $allTime; history = $history; history_truncated = $false
     }
     titles = $titles
+    ticker = @($ticker)
   }
 }
 

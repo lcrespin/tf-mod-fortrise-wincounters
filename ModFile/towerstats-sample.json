@@ -316,7 +316,21 @@
                                                  "text":  "6 FOIS"
                                              }
                                          ]
-                           }
+                           },
+                "ticker":  [
+                               {
+                                   "player":  "ALPHA",
+                                   "text":  "Tout en controle"
+                               },
+                               {
+                                   "player":  null,
+                                   "text":  "Clair net précis mais quel connard"
+                               },
+                               {
+                                   "player":  "BRAVO",
+                                   "text":  "Encore trop bu"
+                               }
+                           ]
             },
     "three":  {
                   "ok":  true,
@@ -733,7 +747,25 @@
                                                    "text":  "+2 VICT."
                                                }
                                            ]
-                             }
+                             },
+                  "ticker":  [
+                                 {
+                                     "player":  "ALPHA",
+                                     "text":  "Tout en controle"
+                                 },
+                                 {
+                                     "player":  null,
+                                     "text":  "Clair net précis mais quel connard"
+                                 },
+                                 {
+                                     "player":  "BRAVO",
+                                     "text":  "Encore trop bu"
+                                 },
+                                 {
+                                     "player":  "DELTA",
+                                     "text":  "Frais comme un gardon"
+                                 }
+                             ]
               },
     "four":  {
                  "ok":  true,
@@ -1221,7 +1253,29 @@
                                                  "text":  "102 MORTS"
                                              }
                                          ]
-                            }
+                            },
+                 "ticker":  [
+                                {
+                                    "player":  "ALPHA",
+                                    "text":  "Tout en controle"
+                                },
+                                {
+                                    "player":  null,
+                                    "text":  "Clair net précis mais quel connard"
+                                },
+                                {
+                                    "player":  "BRAVO",
+                                    "text":  "Encore trop bu"
+                                },
+                                {
+                                    "player":  "DELTA",
+                                    "text":  "Frais comme un gardon"
+                                },
+                                {
+                                    "player":  "ECHO",
+                                    "text":  "Dash 2 en 1 ?"
+                                }
+                            ]
              },
     "eight":  {
                   "ok":  true,
@@ -2052,6 +2106,44 @@
                                                    "text":  "RAS"
                                                }
                                            ]
-                             }
+                             },
+                  "ticker":  [
+                                 {
+                                     "player":  "ALPHA",
+                                     "text":  "Tout en controle"
+                                 },
+                                 {
+                                     "player":  null,
+                                     "text":  "Clair net précis mais quel connard"
+                                 },
+                                 {
+                                     "player":  "BRAVO",
+                                     "text":  "Encore trop bu"
+                                 },
+                                 {
+                                     "player":  "DELTA",
+                                     "text":  "Frais comme un gardon"
+                                 },
+                                 {
+                                     "player":  "ECHO",
+                                     "text":  "Dash 2 en 1 ?"
+                                 },
+                                 {
+                                     "player":  "KILO",
+                                     "text":  "Rebranche la manette"
+                                 },
+                                 {
+                                     "player":  "LIMA",
+                                     "text":  "Touriste professionnel"
+                                 },
+                                 {
+                                     "player":  "OSCAR",
+                                     "text":  "Énergie de lundi matin"
+                                 },
+                                 {
+                                     "player":  "TANGO",
+                                     "text":  "Je me casse...."
+                                 }
+                             ]
               }
 }

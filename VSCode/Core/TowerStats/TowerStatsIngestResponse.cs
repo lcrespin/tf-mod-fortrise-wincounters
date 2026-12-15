@@ -44,6 +44,9 @@ namespace TFModFortRiseWinCounters
     /// <summary>Titres du soir par joueur (absent des serveurs plus anciens).</summary>
     [JsonPropertyName("titles")]
     public JsonElement? Titles { get; set; }
+    /// <summary>Le bandeau qui defile : une phrase par joueur, parfois une sans nom (absent des serveurs plus anciens).</summary>
+    [JsonPropertyName("ticker")]
+    public JsonElement? Ticker { get; set; }
 
     /// <summary>Vrai si la reponse porte une soiree a afficher.</summary>
     [JsonIgnore]

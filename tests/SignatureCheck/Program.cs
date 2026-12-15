@@ -155,6 +155,8 @@ internal static class Program
       ok &= Expect($"{variant} : periodes", "Saison 2, Saison 1, TOUS LES TEMPS", string.Join(", ", view.Periods.Select(p => p.Label)));
       ok &= Expect($"{variant} : 1 a 3 titres par joueur, 8 lettres au plus", "True",
           view.Players.All(p => p.Titles.Count is >= 1 and <= 3 && p.Titles.All(t => t.Title.Length <= 8)).ToString());
+      ok &= Expect($"{variant} : bandeau, une phrase par joueur et une sans nom", $"{players + 1} 1",
+          $"{view.Ticker.Count} {view.Ticker.Count(t => t.Player == null)}");
       ok &= Expect($"{variant} : classements tries", "True",
           view.Periods.All(p => p.Rows.Zip(p.Rows.Skip(1), (a, b) => a.Wins >= b.Wins && a.Rank <= b.Rank).All(x => x)).ToString());
       ok &= Expect($"{variant} : total = classement tous les temps", "True",
@@ -190,6 +192,7 @@ internal static class Program
         (realData?.Group?.Seasons.Any(s => s.Id == realData.Group.CurrentSeason) ?? false).ToString());
     ok &= Expect("reponse reelle : saison affichee", "True", realView.HasSeason.ToString());
     ok &= Expect("reponse reelle : pages", "Tonight Details Rankings History", string.Join(" ", realView.Pages));
+    ok &= Expect("serveur sans bloc ticker : pas de bandeau", "0", realView.Ticker.Count.ToString());
     ok &= Expect("serveur sans bloc titles : titres du site gardes", "True",
         (realData.Titles == null && realView.Players.Any(p => p.Titles.Count > 0)).ToString());
 
