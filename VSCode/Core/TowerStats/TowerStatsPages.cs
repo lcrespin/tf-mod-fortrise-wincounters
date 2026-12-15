@@ -292,7 +292,7 @@ namespace TFModFortRiseWinCounters
 
     /// <summary>
     /// CE SOIR, une colonne par joueur dans les cadres de l'ecran de resultats du jeu :
-    /// - 2 a 4 joueurs : cadre entier, grand portrait, score du soir sur la gemme ;
+    /// - 2 a 4 joueurs : cadre entier, grand portrait ;
     /// - 5 et 6 : cadre retreci, petit portrait ;
     /// - 7 et 8 : cadre simple, sans gemme ni picto.
     /// </summary>
@@ -316,7 +316,7 @@ namespace TFModFortRiseWinCounters
         if (!framed)
           ColumnFrame(fx, top, frameWidth, frameHeight, p.LeadsTonight);
 
-        // La gemme sur le haut du cadre, et le score du soir dessus, comme dans le jeu.
+        // La gemme de l'archer sur le haut du cadre, comme dans le jeu.
         if (framed)
           avatars.DrawGem(p.Name, cx, top - 3f);
 
@@ -325,19 +325,18 @@ namespace TFModFortRiseWinCounters
         if (big)
           Draw.Rect(cx - 26f, py - 1f, 52f, 52f, p.LeadsTonight ? Gold : PortraitEdge);
         avatars.DrawPortrait(p.Name, cx, py + portrait / 2f, p.LeadsTonight, portrait);
-        if (framed)
-          Center(p.Tonight.ToString(), cx, top - 3f, Color.White);
 
         float inner = frameWidth - (framed ? 12f : 4f);
         float y = py + portrait + 5f;
         Center(Prepare(p.Name, inner + 4f), cx, y, avatars.ColorOf(p.Name));
         y += 8f;
 
-        if (!framed)
-        {
-          // Pas de gemme : le soir en gros dans la colonne.
-          y = Cumul("SOIR", p.Tonight, p.LeadsTonight, cx, y);
-        }
+        // Tout sous la photo : le soir en gros, puis saison et total.
+        y += 3f;
+        Center("SOIR", cx, y, Dim);
+        y += 14f;
+        Big(p.Tonight.ToString(), cx, y, p.LeadsTonight ? Gold : Color.White, big ? 3f : 2f);
+        y += big ? 15f : 12f;
         if (big && view.HasSeason && view.HasTotal)
         {
           Cumul("SAISON", p.Season, p.LeadsSeason, cx - inner / 4f - 1f, y);
@@ -353,7 +352,7 @@ namespace TFModFortRiseWinCounters
         y += 3f;
 
         // Un titre entier ou rien : le dernier saute s'il ne tient pas avant le bas effrite.
-        float floor = bottom - (framed ? 14f : 3f);
+        float floor = bottom - (framed ? 5f : 3f);
         foreach (TowerStatsView.TitleView title in p.Titles)
         {
           Subtexture icon = framed ? TowerStatsSprites.Award(ForFont(title.Title)) : null;
