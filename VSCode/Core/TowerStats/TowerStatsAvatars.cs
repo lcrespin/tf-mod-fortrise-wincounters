@@ -61,14 +61,8 @@ namespace TFModFortRiseWinCounters
             avatar.Full = ArcherPortrait(TFGame.Characters[playerIndex], TFGame.AltSelect[playerIndex]);
           SetWinLose(avatar, TFGame.Characters[playerIndex], TFGame.AltSelect[playerIndex], portrait);
 
-          try
-          {
-            var gem = dyn.Get<Sprite<string>>("gem");
-            if (gem != null && gem.Texture != null)
-              avatar.Gem = new Subtexture(gem.Texture, gem.ClipRect);
-          }
-          catch (Exception) { }
-          avatar.Gem ??= GemOf(TFGame.Characters[playerIndex]);
+          // La gemme du cadre est une planche animee : on prend la premiere image de l'atlas.
+          avatar.Gem = GemOf(TFGame.Characters[playerIndex]);
 
           avatar.Face = FaceOf(avatar.Full);
           avatars.byName[name] = avatar;
